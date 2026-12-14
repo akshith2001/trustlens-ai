@@ -1,0 +1,1804 @@
+{
+  "cells": [
+    {
+      "adaptive_chose_learned": 6,
+      "adaptive_router": {
+        "ci95": [
+          -0.009767,
+          0.052336
+        ],
+        "gain": 0.021284,
+        "verdict": "no clear difference"
+      },
+      "condition": "in_distribution",
+      "confidence_capture": 0.328805,
+      "dataset": "synthetic_general_a",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.009206,
+          0.052638
+        ],
+        "gain": 0.021716,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 260.88,
+      "misfit_gap": 0.102436,
+      "primary_balanced_accuracy": 0.674316,
+      "primary_model": "boosting_capacity_1"
+    },
+    {
+      "adaptive_chose_learned": 7,
+      "adaptive_router": {
+        "ci95": [
+          0.050867,
+          0.113424
+        ],
+        "gain": 0.082145,
+        "verdict": "better"
+      },
+      "condition": "covariate_shift",
+      "confidence_capture": 0.208386,
+      "dataset": "synthetic_general_a",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          0.062689,
+          0.109492
+        ],
+        "gain": 0.086091,
+        "verdict": "better"
+      },
+      "mean_test_errors": 695.62,
+      "misfit_gap": 0.08074,
+      "primary_balanced_accuracy": 0.658496,
+      "primary_model": "boosting_capacity_1"
+    },
+    {
+      "adaptive_chose_learned": 6,
+      "adaptive_router": {
+        "ci95": [
+          -0.001088,
+          0.042928
+        ],
+        "gain": 0.02092,
+        "verdict": "no clear difference"
+      },
+      "condition": "measurement_noise",
+      "confidence_capture": 0.303694,
+      "dataset": "synthetic_general_a",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.001937,
+          0.042839
+        ],
+        "gain": 0.020451,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 274.0,
+      "misfit_gap": 0.102436,
+      "primary_balanced_accuracy": 0.657835,
+      "primary_model": "boosting_capacity_1"
+    },
+    {
+      "adaptive_chose_learned": 2,
+      "adaptive_router": {
+        "ci95": [
+          -0.013451,
+          0.014349
+        ],
+        "gain": 0.000449,
+        "verdict": "no clear difference"
+      },
+      "condition": "in_distribution",
+      "confidence_capture": 0.344511,
+      "dataset": "synthetic_general_a",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.012797,
+          0.022907
+        ],
+        "gain": 0.005055,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 203.88,
+      "misfit_gap": 0.056653,
+      "primary_balanced_accuracy": 0.745355,
+      "primary_model": "boosting_capacity_2"
+    },
+    {
+      "adaptive_chose_learned": 5,
+      "adaptive_router": {
+        "ci95": [
+          -0.015166,
+          0.005584
+        ],
+        "gain": -0.004791,
+        "verdict": "no clear difference"
+      },
+      "condition": "covariate_shift",
+      "confidence_capture": 0.268439,
+      "dataset": "synthetic_general_a",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.017525,
+          0.00231
+        ],
+        "gain": -0.007607,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 710.0,
+      "misfit_gap": 0.040729,
+      "primary_balanced_accuracy": 0.652,
+      "primary_model": "boosting_capacity_2"
+    },
+    {
+      "adaptive_chose_learned": 2,
+      "adaptive_router": {
+        "ci95": [
+          -0.001878,
+          0.000762
+        ],
+        "gain": -0.000558,
+        "verdict": "no clear difference"
+      },
+      "condition": "measurement_noise",
+      "confidence_capture": 0.318997,
+      "dataset": "synthetic_general_a",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.016988,
+          0.012438
+        ],
+        "gain": -0.002275,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 231.0,
+      "misfit_gap": 0.056653,
+      "primary_balanced_accuracy": 0.711363,
+      "primary_model": "boosting_capacity_2"
+    },
+    {
+      "adaptive_chose_learned": 3,
+      "adaptive_router": {
+        "ci95": [
+          -0.005983,
+          0.002836
+        ],
+        "gain": -0.001574,
+        "verdict": "no clear difference"
+      },
+      "condition": "in_distribution",
+      "confidence_capture": 0.410747,
+      "dataset": "synthetic_general_a",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.012567,
+          0.007676
+        ],
+        "gain": -0.002446,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 172.12,
+      "misfit_gap": 0.029899,
+      "primary_balanced_accuracy": 0.784937,
+      "primary_model": "boosting_capacity_3"
+    },
+    {
+      "adaptive_chose_learned": 4,
+      "adaptive_router": {
+        "ci95": [
+          -0.024112,
+          0.002236
+        ],
+        "gain": -0.010938,
+        "verdict": "no clear difference"
+      },
+      "condition": "covariate_shift",
+      "confidence_capture": 0.322036,
+      "dataset": "synthetic_general_a",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.029135,
+          -0.007474
+        ],
+        "gain": -0.018305,
+        "verdict": "worse"
+      },
+      "mean_test_errors": 599.5,
+      "misfit_gap": 0.021852,
+      "primary_balanced_accuracy": 0.704613,
+      "primary_model": "boosting_capacity_3"
+    },
+    {
+      "adaptive_chose_learned": 3,
+      "adaptive_router": {
+        "ci95": [
+          -0.017839,
+          0.001948
+        ],
+        "gain": -0.007945,
+        "verdict": "no clear difference"
+      },
+      "condition": "measurement_noise",
+      "confidence_capture": 0.353527,
+      "dataset": "synthetic_general_a",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.019154,
+          0.01671
+        ],
+        "gain": -0.001222,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 205.0,
+      "misfit_gap": 0.029899,
+      "primary_balanced_accuracy": 0.743753,
+      "primary_model": "boosting_capacity_3"
+    },
+    {
+      "adaptive_chose_learned": 2,
+      "adaptive_router": {
+        "ci95": [
+          -0.002983,
+          0.00121
+        ],
+        "gain": -0.000887,
+        "verdict": "no clear difference"
+      },
+      "condition": "in_distribution",
+      "confidence_capture": 0.459084,
+      "dataset": "synthetic_general_a",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.014132,
+          0.017131
+        ],
+        "gain": 0.0015,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 132.88,
+      "misfit_gap": 0.003643,
+      "primary_balanced_accuracy": 0.833944,
+      "primary_model": "boosting_capacity_4"
+    },
+    {
+      "adaptive_chose_learned": 1,
+      "adaptive_router": {
+        "ci95": [
+          -0.012478,
+          0.005061
+        ],
+        "gain": -0.003709,
+        "verdict": "no clear difference"
+      },
+      "condition": "covariate_shift",
+      "confidence_capture": 0.365058,
+      "dataset": "synthetic_general_a",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.019736,
+          -0.002515
+        ],
+        "gain": -0.011125,
+        "verdict": "worse"
+      },
+      "mean_test_errors": 478.62,
+      "misfit_gap": 0.00347,
+      "primary_balanced_accuracy": 0.7628,
+      "primary_model": "boosting_capacity_4"
+    },
+    {
+      "adaptive_chose_learned": 2,
+      "adaptive_router": {
+        "ci95": [
+          -0.011881,
+          0.004819
+        ],
+        "gain": -0.003531,
+        "verdict": "no clear difference"
+      },
+      "condition": "measurement_noise",
+      "confidence_capture": 0.387438,
+      "dataset": "synthetic_general_a",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.016762,
+          0.011008
+        ],
+        "gain": -0.002877,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 191.75,
+      "misfit_gap": 0.003643,
+      "primary_balanced_accuracy": 0.76024,
+      "primary_model": "boosting_capacity_4"
+    },
+    {
+      "adaptive_chose_learned": 2,
+      "adaptive_router": {
+        "ci95": [
+          -0.003603,
+          0.003362
+        ],
+        "gain": -0.000121,
+        "verdict": "no clear difference"
+      },
+      "condition": "in_distribution",
+      "confidence_capture": 0.49014,
+      "dataset": "synthetic_general_a",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.014547,
+          0.015396
+        ],
+        "gain": 0.000425,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 128.62,
+      "misfit_gap": 0.007091,
+      "primary_balanced_accuracy": 0.83926,
+      "primary_model": "boosting_capacity_5"
+    },
+    {
+      "adaptive_chose_learned": 3,
+      "adaptive_router": {
+        "ci95": [
+          -0.011018,
+          0.005598
+        ],
+        "gain": -0.00271,
+        "verdict": "no clear difference"
+      },
+      "condition": "covariate_shift",
+      "confidence_capture": 0.403548,
+      "dataset": "synthetic_general_a",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.044651,
+          0.000738
+        ],
+        "gain": -0.021957,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 457.5,
+      "misfit_gap": 0.012266,
+      "primary_balanced_accuracy": 0.772823,
+      "primary_model": "boosting_capacity_5"
+    },
+    {
+      "adaptive_chose_learned": 2,
+      "adaptive_router": {
+        "ci95": [
+          -0.003649,
+          0.008996
+        ],
+        "gain": 0.002674,
+        "verdict": "no clear difference"
+      },
+      "condition": "measurement_noise",
+      "confidence_capture": 0.394273,
+      "dataset": "synthetic_general_a",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.024178,
+          0.009998
+        ],
+        "gain": -0.00709,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 187.12,
+      "misfit_gap": 0.007091,
+      "primary_balanced_accuracy": 0.766033,
+      "primary_model": "boosting_capacity_5"
+    },
+    {
+      "adaptive_chose_learned": 8,
+      "adaptive_router": {
+        "ci95": [
+          0.043575,
+          0.09948
+        ],
+        "gain": 0.071528,
+        "verdict": "better"
+      },
+      "condition": "in_distribution",
+      "confidence_capture": 0.30017,
+      "dataset": "synthetic_general_a",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          0.043575,
+          0.09948
+        ],
+        "gain": 0.071528,
+        "verdict": "better"
+      },
+      "mean_test_errors": 236.62,
+      "misfit_gap": 0.074956,
+      "primary_balanced_accuracy": 0.704227,
+      "primary_model": "logistic"
+    },
+    {
+      "adaptive_chose_learned": 6,
+      "adaptive_router": {
+        "ci95": [
+          0.001898,
+          0.045318
+        ],
+        "gain": 0.023608,
+        "verdict": "better"
+      },
+      "condition": "covariate_shift",
+      "confidence_capture": 0.262042,
+      "dataset": "synthetic_general_a",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          0.010373,
+          0.04725
+        ],
+        "gain": 0.028811,
+        "verdict": "better"
+      },
+      "mean_test_errors": 736.62,
+      "misfit_gap": 0.054738,
+      "primary_balanced_accuracy": 0.63826,
+      "primary_model": "logistic"
+    },
+    {
+      "adaptive_chose_learned": 8,
+      "adaptive_router": {
+        "ci95": [
+          0.017541,
+          0.065357
+        ],
+        "gain": 0.041449,
+        "verdict": "better"
+      },
+      "condition": "measurement_noise",
+      "confidence_capture": 0.309255,
+      "dataset": "synthetic_general_a",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          0.017541,
+          0.065357
+        ],
+        "gain": 0.041449,
+        "verdict": "better"
+      },
+      "mean_test_errors": 259.88,
+      "misfit_gap": 0.074956,
+      "primary_balanced_accuracy": 0.675155,
+      "primary_model": "logistic"
+    },
+    {
+      "adaptive_chose_learned": 6,
+      "adaptive_router": {
+        "ci95": [
+          -0.017881,
+          0.012581
+        ],
+        "gain": -0.00265,
+        "verdict": "no clear difference"
+      },
+      "condition": "in_distribution",
+      "confidence_capture": 0.468912,
+      "dataset": "synthetic_general_a",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.029185,
+          0.028171
+        ],
+        "gain": -0.000507,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 143.62,
+      "misfit_gap": 0.007776,
+      "primary_balanced_accuracy": 0.820499,
+      "primary_model": "forest_depth_full"
+    },
+    {
+      "adaptive_chose_learned": 6,
+      "adaptive_router": {
+        "ci95": [
+          -0.037359,
+          0.003574
+        ],
+        "gain": -0.016893,
+        "verdict": "no clear difference"
+      },
+      "condition": "covariate_shift",
+      "confidence_capture": 0.373991,
+      "dataset": "synthetic_general_a",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.03938,
+          0.002681
+        ],
+        "gain": -0.018349,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 469.88,
+      "misfit_gap": 0.006479,
+      "primary_balanced_accuracy": 0.766697,
+      "primary_model": "forest_depth_full"
+    },
+    {
+      "adaptive_chose_learned": 6,
+      "adaptive_router": {
+        "ci95": [
+          -0.026049,
+          0.004281
+        ],
+        "gain": -0.010884,
+        "verdict": "no clear difference"
+      },
+      "condition": "measurement_noise",
+      "confidence_capture": 0.377213,
+      "dataset": "synthetic_general_a",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.032716,
+          -0.002726
+        ],
+        "gain": -0.017721,
+        "verdict": "worse"
+      },
+      "mean_test_errors": 185.88,
+      "misfit_gap": 0.007776,
+      "primary_balanced_accuracy": 0.767561,
+      "primary_model": "forest_depth_full"
+    },
+    {
+      "adaptive_chose_learned": 8,
+      "adaptive_router": {
+        "ci95": [
+          0.017602,
+          0.061142
+        ],
+        "gain": 0.039372,
+        "verdict": "better"
+      },
+      "condition": "in_distribution",
+      "confidence_capture": 0.329633,
+      "dataset": "synthetic_general_b",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          0.017602,
+          0.061142
+        ],
+        "gain": 0.039372,
+        "verdict": "better"
+      },
+      "mean_test_errors": 247.62,
+      "misfit_gap": 0.101668,
+      "primary_balanced_accuracy": 0.5,
+      "primary_model": "boosting_capacity_1"
+    },
+    {
+      "adaptive_chose_learned": 3,
+      "adaptive_router": {
+        "ci95": [
+          -0.022098,
+          0.011464
+        ],
+        "gain": -0.005317,
+        "verdict": "no clear difference"
+      },
+      "condition": "covariate_shift",
+      "confidence_capture": 0.454759,
+      "dataset": "synthetic_general_b",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.022036,
+          0.02047
+        ],
+        "gain": -0.000783,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 497.75,
+      "misfit_gap": 0.113722,
+      "primary_balanced_accuracy": 0.5,
+      "primary_model": "boosting_capacity_1"
+    },
+    {
+      "adaptive_chose_learned": 8,
+      "adaptive_router": {
+        "ci95": [
+          -0.010553,
+          0.016601
+        ],
+        "gain": 0.003024,
+        "verdict": "no clear difference"
+      },
+      "condition": "measurement_noise",
+      "confidence_capture": 0.312959,
+      "dataset": "synthetic_general_b",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.010553,
+          0.016601
+        ],
+        "gain": 0.003024,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 247.62,
+      "misfit_gap": 0.101668,
+      "primary_balanced_accuracy": 0.5,
+      "primary_model": "boosting_capacity_1"
+    },
+    {
+      "adaptive_chose_learned": 2,
+      "adaptive_router": {
+        "ci95": [
+          -0.010206,
+          0.013568
+        ],
+        "gain": 0.001681,
+        "verdict": "no clear difference"
+      },
+      "condition": "in_distribution",
+      "confidence_capture": 0.459111,
+      "dataset": "synthetic_general_b",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.006917,
+          0.021346
+        ],
+        "gain": 0.007215,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 156.75,
+      "misfit_gap": 0.055637,
+      "primary_balanced_accuracy": 0.71092,
+      "primary_model": "boosting_capacity_2"
+    },
+    {
+      "adaptive_chose_learned": 3,
+      "adaptive_router": {
+        "ci95": [
+          -0.030645,
+          0.014992
+        ],
+        "gain": -0.007826,
+        "verdict": "no clear difference"
+      },
+      "condition": "covariate_shift",
+      "confidence_capture": 0.484163,
+      "dataset": "synthetic_general_b",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.028581,
+          0.022598
+        ],
+        "gain": -0.002992,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 305.12,
+      "misfit_gap": 0.060722,
+      "primary_balanced_accuracy": 0.725337,
+      "primary_model": "boosting_capacity_2"
+    },
+    {
+      "adaptive_chose_learned": 2,
+      "adaptive_router": {
+        "ci95": [
+          -0.014009,
+          0.021658
+        ],
+        "gain": 0.003824,
+        "verdict": "no clear difference"
+      },
+      "condition": "measurement_noise",
+      "confidence_capture": 0.378021,
+      "dataset": "synthetic_general_b",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.016878,
+          0.023969
+        ],
+        "gain": 0.003546,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 179.5,
+      "misfit_gap": 0.055637,
+      "primary_balanced_accuracy": 0.675284,
+      "primary_model": "boosting_capacity_2"
+    },
+    {
+      "adaptive_chose_learned": 3,
+      "adaptive_router": {
+        "ci95": [
+          -0.003768,
+          0.006476
+        ],
+        "gain": 0.001354,
+        "verdict": "no clear difference"
+      },
+      "condition": "in_distribution",
+      "confidence_capture": 0.538234,
+      "dataset": "synthetic_general_b",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.01391,
+          0.028805
+        ],
+        "gain": 0.007448,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 114.25,
+      "misfit_gap": 0.018279,
+      "primary_balanced_accuracy": 0.809557,
+      "primary_model": "boosting_capacity_3"
+    },
+    {
+      "adaptive_chose_learned": 2,
+      "adaptive_router": {
+        "ci95": [
+          -0.014989,
+          0.008997
+        ],
+        "gain": -0.002996,
+        "verdict": "no clear difference"
+      },
+      "condition": "covariate_shift",
+      "confidence_capture": 0.550947,
+      "dataset": "synthetic_general_b",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.032488,
+          0.020684
+        ],
+        "gain": -0.005902,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 233.25,
+      "misfit_gap": 0.020634,
+      "primary_balanced_accuracy": 0.807987,
+      "primary_model": "boosting_capacity_3"
+    },
+    {
+      "adaptive_chose_learned": 3,
+      "adaptive_router": {
+        "ci95": [
+          -0.007726,
+          0.00613
+        ],
+        "gain": -0.000798,
+        "verdict": "no clear difference"
+      },
+      "condition": "measurement_noise",
+      "confidence_capture": 0.429918,
+      "dataset": "synthetic_general_b",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.009683,
+          0.006414
+        ],
+        "gain": -0.001635,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 154.12,
+      "misfit_gap": 0.018279,
+      "primary_balanced_accuracy": 0.753134,
+      "primary_model": "boosting_capacity_3"
+    },
+    {
+      "adaptive_chose_learned": 3,
+      "adaptive_router": {
+        "ci95": [
+          -0.03455,
+          0.009375
+        ],
+        "gain": -0.012587,
+        "verdict": "no clear difference"
+      },
+      "condition": "in_distribution",
+      "confidence_capture": 0.620872,
+      "dataset": "synthetic_general_b",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.037295,
+          0.012439
+        ],
+        "gain": -0.012428,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 89.75,
+      "misfit_gap": 0.001398,
+      "primary_balanced_accuracy": 0.855127,
+      "primary_model": "boosting_capacity_4"
+    },
+    {
+      "adaptive_chose_learned": 3,
+      "adaptive_router": {
+        "ci95": [
+          -0.026687,
+          0.022151
+        ],
+        "gain": -0.002268,
+        "verdict": "no clear difference"
+      },
+      "condition": "covariate_shift",
+      "confidence_capture": 0.608161,
+      "dataset": "synthetic_general_b",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.021006,
+          0.033082
+        ],
+        "gain": 0.006038,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 195.62,
+      "misfit_gap": 0.000741,
+      "primary_balanced_accuracy": 0.844935,
+      "primary_model": "boosting_capacity_4"
+    },
+    {
+      "adaptive_chose_learned": 3,
+      "adaptive_router": {
+        "ci95": [
+          -0.006509,
+          0.004365
+        ],
+        "gain": -0.001072,
+        "verdict": "no clear difference"
+      },
+      "condition": "measurement_noise",
+      "confidence_capture": 0.461396,
+      "dataset": "synthetic_general_b",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.011728,
+          0.014586
+        ],
+        "gain": 0.001429,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 139.75,
+      "misfit_gap": 0.001398,
+      "primary_balanced_accuracy": 0.781046,
+      "primary_model": "boosting_capacity_4"
+    },
+    {
+      "adaptive_chose_learned": 3,
+      "adaptive_router": {
+        "ci95": [
+          -0.008834,
+          0.005291
+        ],
+        "gain": -0.001771,
+        "verdict": "no clear difference"
+      },
+      "condition": "in_distribution",
+      "confidence_capture": 0.601511,
+      "dataset": "synthetic_general_b",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.011973,
+          0.016971
+        ],
+        "gain": 0.002499,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 80.5,
+      "misfit_gap": 0.005796,
+      "primary_balanced_accuracy": 0.869067,
+      "primary_model": "boosting_capacity_5"
+    },
+    {
+      "adaptive_chose_learned": 3,
+      "adaptive_router": {
+        "ci95": [
+          -0.025465,
+          0.028989
+        ],
+        "gain": 0.001762,
+        "verdict": "no clear difference"
+      },
+      "condition": "covariate_shift",
+      "confidence_capture": 0.594517,
+      "dataset": "synthetic_general_b",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.036979,
+          0.035956
+        ],
+        "gain": -0.000512,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 189.25,
+      "misfit_gap": 0.005441,
+      "primary_balanced_accuracy": 0.849501,
+      "primary_model": "boosting_capacity_5"
+    },
+    {
+      "adaptive_chose_learned": 3,
+      "adaptive_router": {
+        "ci95": [
+          -0.021117,
+          0.00666
+        ],
+        "gain": -0.007228,
+        "verdict": "no clear difference"
+      },
+      "condition": "measurement_noise",
+      "confidence_capture": 0.498641,
+      "dataset": "synthetic_general_b",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.021841,
+          0.009062
+        ],
+        "gain": -0.00639,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 136.88,
+      "misfit_gap": 0.005796,
+      "primary_balanced_accuracy": 0.784482,
+      "primary_model": "boosting_capacity_5"
+    },
+    {
+      "adaptive_chose_learned": 8,
+      "adaptive_router": {
+        "ci95": [
+          0.180623,
+          0.226092
+        ],
+        "gain": 0.203357,
+        "verdict": "better"
+      },
+      "condition": "in_distribution",
+      "confidence_capture": 0.362586,
+      "dataset": "synthetic_general_b",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          0.180623,
+          0.226092
+        ],
+        "gain": 0.203357,
+        "verdict": "better"
+      },
+      "mean_test_errors": 191.12,
+      "misfit_gap": 0.081421,
+      "primary_balanced_accuracy": 0.673271,
+      "primary_model": "logistic"
+    },
+    {
+      "adaptive_chose_learned": 8,
+      "adaptive_router": {
+        "ci95": [
+          0.198137,
+          0.244508
+        ],
+        "gain": 0.221323,
+        "verdict": "better"
+      },
+      "condition": "covariate_shift",
+      "confidence_capture": 0.334756,
+      "dataset": "synthetic_general_b",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          0.198137,
+          0.244508
+        ],
+        "gain": 0.221323,
+        "verdict": "better"
+      },
+      "mean_test_errors": 541.62,
+      "misfit_gap": 0.082457,
+      "primary_balanced_accuracy": 0.654703,
+      "primary_model": "logistic"
+    },
+    {
+      "adaptive_chose_learned": 8,
+      "adaptive_router": {
+        "ci95": [
+          0.097735,
+          0.154736
+        ],
+        "gain": 0.126236,
+        "verdict": "better"
+      },
+      "condition": "measurement_noise",
+      "confidence_capture": 0.336079,
+      "dataset": "synthetic_general_b",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          0.097735,
+          0.154736
+        ],
+        "gain": 0.126236,
+        "verdict": "better"
+      },
+      "mean_test_errors": 210.5,
+      "misfit_gap": 0.081421,
+      "primary_balanced_accuracy": 0.654892,
+      "primary_model": "logistic"
+    },
+    {
+      "adaptive_chose_learned": 5,
+      "adaptive_router": {
+        "ci95": [
+          -0.010196,
+          0.013116
+        ],
+        "gain": 0.00146,
+        "verdict": "no clear difference"
+      },
+      "condition": "in_distribution",
+      "confidence_capture": 0.616269,
+      "dataset": "synthetic_general_b",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.009119,
+          0.020175
+        ],
+        "gain": 0.005528,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 97.12,
+      "misfit_gap": 0.002924,
+      "primary_balanced_accuracy": 0.843166,
+      "primary_model": "forest_depth_full"
+    },
+    {
+      "adaptive_chose_learned": 4,
+      "adaptive_router": {
+        "ci95": [
+          -0.008907,
+          0.03788
+        ],
+        "gain": 0.014486,
+        "verdict": "no clear difference"
+      },
+      "condition": "covariate_shift",
+      "confidence_capture": 0.548441,
+      "dataset": "synthetic_general_b",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.000331,
+          0.053094
+        ],
+        "gain": 0.026382,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 244.12,
+      "misfit_gap": 0.003846,
+      "primary_balanced_accuracy": 0.829394,
+      "primary_model": "forest_depth_full"
+    },
+    {
+      "adaptive_chose_learned": 5,
+      "adaptive_router": {
+        "ci95": [
+          -0.019965,
+          0.014257
+        ],
+        "gain": -0.002854,
+        "verdict": "no clear difference"
+      },
+      "condition": "measurement_noise",
+      "confidence_capture": 0.47467,
+      "dataset": "synthetic_general_b",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.016875,
+          0.025306
+        ],
+        "gain": 0.004215,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 138.25,
+      "misfit_gap": 0.002924,
+      "primary_balanced_accuracy": 0.783652,
+      "primary_model": "forest_depth_full"
+    },
+    {
+      "adaptive_chose_learned": 6,
+      "adaptive_router": {
+        "ci95": [
+          -0.014979,
+          0.083837
+        ],
+        "gain": 0.034429,
+        "verdict": "no clear difference"
+      },
+      "condition": "in_distribution",
+      "confidence_capture": 0.354272,
+      "dataset": "digits_low_vs_high",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.001868,
+          0.091194
+        ],
+        "gain": 0.044663,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 92.0,
+      "misfit_gap": 0.192,
+      "primary_balanced_accuracy": 0.744213,
+      "primary_model": "boosting_capacity_1"
+    },
+    {
+      "adaptive_chose_learned": 4,
+      "adaptive_router": {
+        "ci95": [
+          0.003479,
+          0.092423
+        ],
+        "gain": 0.047951,
+        "verdict": "better"
+      },
+      "condition": "covariate_shift",
+      "confidence_capture": 0.215102,
+      "dataset": "digits_low_vs_high",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          0.041469,
+          0.10106
+        ],
+        "gain": 0.071264,
+        "verdict": "better"
+      },
+      "mean_test_errors": 396.38,
+      "misfit_gap": 0.162909,
+      "primary_balanced_accuracy": 0.602357,
+      "primary_model": "boosting_capacity_1"
+    },
+    {
+      "adaptive_chose_learned": 6,
+      "adaptive_router": {
+        "ci95": [
+          -0.028472,
+          0.031913
+        ],
+        "gain": 0.00172,
+        "verdict": "no clear difference"
+      },
+      "condition": "measurement_noise",
+      "confidence_capture": 0.33177,
+      "dataset": "digits_low_vs_high",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.025416,
+          0.040017
+        ],
+        "gain": 0.007301,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 106.38,
+      "misfit_gap": 0.192,
+      "primary_balanced_accuracy": 0.704487,
+      "primary_model": "boosting_capacity_1"
+    },
+    {
+      "adaptive_chose_learned": 5,
+      "adaptive_router": {
+        "ci95": [
+          -0.034714,
+          0.087645
+        ],
+        "gain": 0.026465,
+        "verdict": "no clear difference"
+      },
+      "condition": "in_distribution",
+      "confidence_capture": 0.58331,
+      "dataset": "digits_low_vs_high",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.015286,
+          0.176071
+        ],
+        "gain": 0.080393,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 37.0,
+      "misfit_gap": 0.085847,
+      "primary_balanced_accuracy": 0.897207,
+      "primary_model": "boosting_capacity_2"
+    },
+    {
+      "adaptive_chose_learned": 6,
+      "adaptive_router": {
+        "ci95": [
+          0.017953,
+          0.074868
+        ],
+        "gain": 0.046411,
+        "verdict": "better"
+      },
+      "condition": "covariate_shift",
+      "confidence_capture": 0.288508,
+      "dataset": "digits_low_vs_high",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          0.04085,
+          0.074669
+        ],
+        "gain": 0.05776,
+        "verdict": "better"
+      },
+      "mean_test_errors": 304.12,
+      "misfit_gap": 0.064169,
+      "primary_balanced_accuracy": 0.696082,
+      "primary_model": "boosting_capacity_2"
+    },
+    {
+      "adaptive_chose_learned": 5,
+      "adaptive_router": {
+        "ci95": [
+          -0.027375,
+          0.032231
+        ],
+        "gain": 0.002428,
+        "verdict": "no clear difference"
+      },
+      "condition": "measurement_noise",
+      "confidence_capture": 0.490939,
+      "dataset": "digits_low_vs_high",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.042357,
+          0.045794
+        ],
+        "gain": 0.001718,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 61.62,
+      "misfit_gap": 0.085847,
+      "primary_balanced_accuracy": 0.829063,
+      "primary_model": "boosting_capacity_2"
+    },
+    {
+      "adaptive_chose_learned": 3,
+      "adaptive_router": {
+        "ci95": [
+          -0.034764,
+          0.0283
+        ],
+        "gain": -0.003232,
+        "verdict": "no clear difference"
+      },
+      "condition": "in_distribution",
+      "confidence_capture": 0.864985,
+      "dataset": "digits_low_vs_high",
+      "eligible": false,
+      "learned_router": {
+        "ci95": [
+          -0.036667,
+          0.044168
+        ],
+        "gain": 0.003751,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 19.5,
+      "misfit_gap": 0.023243,
+      "primary_balanced_accuracy": 0.94582,
+      "primary_model": "boosting_capacity_3"
+    },
+    {
+      "adaptive_chose_learned": 3,
+      "adaptive_router": {
+        "ci95": [
+          -0.010021,
+          0.021762
+        ],
+        "gain": 0.00587,
+        "verdict": "no clear difference"
+      },
+      "condition": "covariate_shift",
+      "confidence_capture": 0.359631,
+      "dataset": "digits_low_vs_high",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.013314,
+          0.043187
+        ],
+        "gain": 0.014937,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 239.62,
+      "misfit_gap": 0.026379,
+      "primary_balanced_accuracy": 0.760242,
+      "primary_model": "boosting_capacity_3"
+    },
+    {
+      "adaptive_chose_learned": 3,
+      "adaptive_router": {
+        "ci95": [
+          -0.08237,
+          0.014283
+        ],
+        "gain": -0.034044,
+        "verdict": "no clear difference"
+      },
+      "condition": "measurement_noise",
+      "confidence_capture": 0.65563,
+      "dataset": "digits_low_vs_high",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.166973,
+          0.031693
+        ],
+        "gain": -0.06764,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 38.5,
+      "misfit_gap": 0.023243,
+      "primary_balanced_accuracy": 0.89316,
+      "primary_model": "boosting_capacity_3"
+    },
+    {
+      "adaptive_chose_learned": 0,
+      "adaptive_router": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "gain": 0.0,
+        "verdict": "no clear difference"
+      },
+      "condition": "in_distribution",
+      "confidence_capture": 0.955067,
+      "dataset": "digits_low_vs_high",
+      "eligible": false,
+      "learned_router": {
+        "ci95": [
+          -0.087624,
+          0.022938
+        ],
+        "gain": -0.032343,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 10.25,
+      "misfit_gap": -0.000382,
+      "primary_balanced_accuracy": 0.971515,
+      "primary_model": "boosting_capacity_4"
+    },
+    {
+      "adaptive_chose_learned": 1,
+      "adaptive_router": {
+        "ci95": [
+          -0.085292,
+          0.034593
+        ],
+        "gain": -0.02535,
+        "verdict": "no clear difference"
+      },
+      "condition": "covariate_shift",
+      "confidence_capture": 0.486306,
+      "dataset": "digits_low_vs_high",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.138729,
+          0.000499
+        ],
+        "gain": -0.069115,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 176.0,
+      "misfit_gap": -0.002211,
+      "primary_balanced_accuracy": 0.824388,
+      "primary_model": "boosting_capacity_4"
+    },
+    {
+      "adaptive_chose_learned": 0,
+      "adaptive_router": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "gain": 0.0,
+        "verdict": "no clear difference"
+      },
+      "condition": "measurement_noise",
+      "confidence_capture": 0.800551,
+      "dataset": "digits_low_vs_high",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.173879,
+          -0.073917
+        ],
+        "gain": -0.123898,
+        "verdict": "worse"
+      },
+      "mean_test_errors": 23.12,
+      "misfit_gap": -0.000382,
+      "primary_balanced_accuracy": 0.935891,
+      "primary_model": "boosting_capacity_4"
+    },
+    {
+      "adaptive_chose_learned": 0,
+      "adaptive_router": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "gain": 0.0,
+        "verdict": "no clear difference"
+      },
+      "condition": "in_distribution",
+      "confidence_capture": 0.966856,
+      "dataset": "digits_low_vs_high",
+      "eligible": false,
+      "learned_router": {
+        "ci95": [
+          -0.104076,
+          0.010326
+        ],
+        "gain": -0.046875,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 10.5,
+      "misfit_gap": 0.00025,
+      "primary_balanced_accuracy": 0.970825,
+      "primary_model": "boosting_capacity_5"
+    },
+    {
+      "adaptive_chose_learned": 1,
+      "adaptive_router": {
+        "ci95": [
+          -0.094209,
+          0.038209
+        ],
+        "gain": -0.028,
+        "verdict": "no clear difference"
+      },
+      "condition": "covariate_shift",
+      "confidence_capture": 0.502567,
+      "dataset": "digits_low_vs_high",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.166825,
+          -0.018434
+        ],
+        "gain": -0.09263,
+        "verdict": "worse"
+      },
+      "mean_test_errors": 167.62,
+      "misfit_gap": -0.000715,
+      "primary_balanced_accuracy": 0.832392,
+      "primary_model": "boosting_capacity_5"
+    },
+    {
+      "adaptive_chose_learned": 0,
+      "adaptive_router": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "gain": 0.0,
+        "verdict": "no clear difference"
+      },
+      "condition": "measurement_noise",
+      "confidence_capture": 0.810832,
+      "dataset": "digits_low_vs_high",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.161134,
+          -0.031609
+        ],
+        "gain": -0.096371,
+        "verdict": "worse"
+      },
+      "mean_test_errors": 23.0,
+      "misfit_gap": 0.00025,
+      "primary_balanced_accuracy": 0.936209,
+      "primary_model": "boosting_capacity_5"
+    },
+    {
+      "adaptive_chose_learned": 8,
+      "adaptive_router": {
+        "ci95": [
+          0.256907,
+          0.337807
+        ],
+        "gain": 0.297357,
+        "verdict": "better"
+      },
+      "condition": "in_distribution",
+      "confidence_capture": 0.571512,
+      "dataset": "digits_low_vs_high",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          0.256907,
+          0.337807
+        ],
+        "gain": 0.297357,
+        "verdict": "better"
+      },
+      "mean_test_errors": 38.62,
+      "misfit_gap": 0.059121,
+      "primary_balanced_accuracy": 0.892719,
+      "primary_model": "logistic"
+    },
+    {
+      "adaptive_chose_learned": 8,
+      "adaptive_router": {
+        "ci95": [
+          -0.062701,
+          0.015896
+        ],
+        "gain": -0.023403,
+        "verdict": "no clear difference"
+      },
+      "condition": "covariate_shift",
+      "confidence_capture": 0.406729,
+      "dataset": "digits_low_vs_high",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.062701,
+          0.015896
+        ],
+        "gain": -0.023403,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 204.12,
+      "misfit_gap": 0.050534,
+      "primary_balanced_accuracy": 0.787109,
+      "primary_model": "logistic"
+    },
+    {
+      "adaptive_chose_learned": 8,
+      "adaptive_router": {
+        "ci95": [
+          0.196795,
+          0.330862
+        ],
+        "gain": 0.263828,
+        "verdict": "better"
+      },
+      "condition": "measurement_noise",
+      "confidence_capture": 0.467146,
+      "dataset": "digits_low_vs_high",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          0.196795,
+          0.330862
+        ],
+        "gain": 0.263828,
+        "verdict": "better"
+      },
+      "mean_test_errors": 63.38,
+      "misfit_gap": 0.059121,
+      "primary_balanced_accuracy": 0.823936,
+      "primary_model": "logistic"
+    },
+    {
+      "adaptive_chose_learned": 0,
+      "adaptive_router": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "gain": 0.0,
+        "verdict": "no clear difference"
+      },
+      "condition": "in_distribution",
+      "confidence_capture": 0.939159,
+      "dataset": "digits_low_vs_high",
+      "eligible": false,
+      "learned_router": {
+        "ci95": [
+          -0.133652,
+          0.010255
+        ],
+        "gain": -0.061699,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 12.25,
+      "misfit_gap": 0.005373,
+      "primary_balanced_accuracy": 0.965956,
+      "primary_model": "forest_depth_full"
+    },
+    {
+      "adaptive_chose_learned": 0,
+      "adaptive_router": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "gain": 0.0,
+        "verdict": "no clear difference"
+      },
+      "condition": "covariate_shift",
+      "confidence_capture": 0.390559,
+      "dataset": "digits_low_vs_high",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          0.000122,
+          0.022809
+        ],
+        "gain": 0.011465,
+        "verdict": "better"
+      },
+      "mean_test_errors": 257.25,
+      "misfit_gap": 0.014419,
+      "primary_balanced_accuracy": 0.744141,
+      "primary_model": "forest_depth_full"
+    },
+    {
+      "adaptive_chose_learned": 0,
+      "adaptive_router": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "gain": 0.0,
+        "verdict": "no clear difference"
+      },
+      "condition": "measurement_noise",
+      "confidence_capture": 0.772733,
+      "dataset": "digits_low_vs_high",
+      "eligible": true,
+      "learned_router": {
+        "ci95": [
+          -0.180567,
+          -0.057043
+        ],
+        "gain": -0.118805,
+        "verdict": "worse"
+      },
+      "mean_test_errors": 24.0,
+      "misfit_gap": 0.005373,
+      "primary_balanced_accuracy": 0.933489,
+      "primary_model": "forest_depth_full"
+    }
+  ],
+  "decisions": {
+    "G1": {
+      "confirmed": true,
+      "groups": [
+        {
+          "condition": "covariate_shift",
+          "dataset": "digits_low_vs_high",
+          "rho": -0.9999999999999999
+        },
+        {
+          "condition": "measurement_noise",
+          "dataset": "digits_low_vs_high",
+          "rho": -0.8999999999999998
+        },
+        {
+          "condition": "in_distribution",
+          "dataset": "synthetic_general_a",
+          "rho": -0.7
+        },
+        {
+          "condition": "covariate_shift",
+          "dataset": "synthetic_general_a",
+          "rho": -0.8999999999999998
+        },
+        {
+          "condition": "measurement_noise",
+          "dataset": "synthetic_general_a",
+          "rho": -0.8999999999999998
+        },
+        {
+          "condition": "in_distribution",
+          "dataset": "synthetic_general_b",
+          "rho": -0.7999999999999999
+        },
+        {
+          "condition": "covariate_shift",
+          "dataset": "synthetic_general_b",
+          "rho": 0.49999999999999994
+        },
+        {
+          "condition": "measurement_noise",
+          "dataset": "synthetic_general_b",
+          "rho": -0.7999999999999999
+        }
+      ],
+      "negative_rho_groups": 7,
+      "sign_test_p": 0.035156,
+      "valid_groups": 8
+    },
+    "G2": {
+      "confirmed": true,
+      "permutation_p": 0.0001,
+      "spearman_rho": 0.622452,
+      "within_dataset_rho": {
+        "digits_low_vs_high": 0.696134,
+        "synthetic_general_a": 0.652784,
+        "synthetic_general_b": 0.277905
+      }
+    },
+    "G3": {
+      "confirmed": true,
+      "eligible_cells": 59,
+      "worse_cells": 0
+    },
+    "G4": {
+      "better_cells": 12,
+      "confirmed": false,
+      "eligible_cells": 59
+    }
+  },
+  "dependency_versions": {
+    "numpy": "2.5.3",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1"
+  },
+  "deviations": [],
+  "hypotheses": {
+    "G1": "Learned-router gain falls as boosting capacity rises",
+    "G2": "Misfit gap predicts learned-router gain",
+    "G3": "The adaptive router is safe",
+    "G4": "The adaptive router helps"
+  },
+  "ladder": [
+    "boosting_capacity_1",
+    "boosting_capacity_2",
+    "boosting_capacity_3",
+    "boosting_capacity_4",
+    "boosting_capacity_5"
+  ],
+  "post_run_interpretation": [
+    "Three of four offline hypotheses were confirmed. The capacity effect found for random forests also holds for gradient boosting (G1: negative trend in 7 of 8 groups). The misfit gap, a measure computed only from calibration data, predicts when extra signals help (G2: pooled \u03c1 = +0.62, p = 0.0001; positive within all three datasets). It replaces balanced accuracy, which failed as a measure of fit in v0.7.0.",
+    "The adaptive router was never clearly worse than confidence in 59 eligible cells (G3). It was clearly better in 12 (20%), short of the preregistered 25% (G4). A descriptive breakdown, done after the run, explains the miss. The learned router was clearly better in 13 cells and clearly worse in 7. The adaptive policy kept 12 of those 13 wins and none of the 7 losses, and its mean gain over confidence (+0.023) exceeded the learned router's (+0.018). Most eligible cells use flexible models, where no gain is available, so a 25% bar across all cells was too high a threshold for a policy whose job is to act only where it helps. The gains came from logistic regression and the two shallowest boosting rungs.",
+    "Together with v0.7.0, this supports a capacity-aware routing policy that can be chosen from calibration data alone: use the learned combination of reliability signals when the calibration split says it helps, and confidence otherwise. The credit-domain test of this pattern (G5) runs in continuous integration and is reported separately."
+  ],
+  "preregistration": "docs/preregistration_generalisation.md",
+  "primary_budget": 0.2,
+  "python_version": "3.13.18",
+  "repeats": 8,
+  "schema_version": "1.0"
+}

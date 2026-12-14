@@ -7,7 +7,7 @@
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22664688.svg)](https://doi.org/10.5281/zenodo.22664688)
 
-Version 0.7.0 · Python 3.11+
+Version 0.8.0 · Python 3.11+
 
 **Live research dashboard:**
 [trustlens-governance-ai.streamlit.app](https://trustlens-governance-ai.streamlit.app/)
@@ -43,10 +43,11 @@ will evaluate computer-vision anomaly detection.
 |---|---|
 | Research-question test | Blending uncertainty, OOD and disagreement caught **fewer** errors than confidence alone in 6 of 9 cells. A preregistered confirmation on unseen data showed the answer depends on the model: confidence is enough for strong models, but a learned router beat it in 7 of 9 cells for logistic regression |
 | Capacity test (preregistered) | Confirmed 3 of 4 hypotheses: the benefit of extra signals falls as model capacity rises. A learned router beat confidence in 8 of 9 cells for depth-1 forests and in none for unrestricted forests |
+| Generalisation (preregistered) | Capacity effect replicated for gradient boosting; a calibration-only misfit measure predicts when extra signals help (ρ = +0.62, p = 0.0001); an adaptive router was never worse than confidence in 59 cells and kept 12 of the 13 learned-router wins |
 | Most robust finding | An OOD-first review gate caught clearly fewer errors than confidence in 23 of 25 confirmation cells |
 | Independent credit-domain validation | 9,871 FICO HELOC records; approximately 0.73 balanced accuracy and 0.80 ROC AUC |
 | Locked historical holdout | 0.833 higher-risk recall; weighted error cost reduced from 300 to 123, with 73 false positives |
-| Verification | 120 automated tests; at least 90% statement coverage enforced in CI; Tests, CodeQL and container CI |
+| Verification | 128 automated tests; at least 90% statement coverage enforced in CI; Tests, CodeQL and container CI |
 | Governance | Authenticated API, governed thresholds, drift/OOD screening, human-review rules and chained audit records |
 | Human factors | 15 synthetic vignettes, a three-arm pilot design with an answer-leak fix, an offline survey and an aggregate-only analysis tool; no participants yet |
 | Reproducibility | Versioned benchmark artifacts, dataset checksums, model registry, experiment ledger, SBOM and citation metadata |
@@ -164,6 +165,28 @@ learned combination of reliability signals for constrained or interpretable
 ones. See
 [`reports/Capacity_Study_Report.md`](reports/Capacity_Study_Report.md) and
 reproduce with `trustlens-capacity-study`.
+
+### Preregistered generalisation and adaptive policy (v0.8.0)
+
+A [third preregistration](docs/preregistration_generalisation.md) asked whether
+the capacity effect holds for a second model family, whether a better measure
+of fit exists, and whether a policy can use the effect safely.
+
+| Hypothesis | Result |
+|---|---|
+| G1. Gain falls as gradient-boosting capacity rises | **Confirmed.** 7 of 8 groups (sign test p = 0.035) |
+| G2. A misfit gap computed from calibration data predicts gain | **Confirmed.** ρ = +0.62, p = 0.0001; positive in all 3 datasets |
+| G3. An adaptive router is never clearly worse than confidence | **Confirmed.** 0 of 59 cells |
+| G4. It is clearly better in at least 25% of cells | Not confirmed. 12 of 59 (20%) |
+| G5. The pattern holds on real FICO HELOC credit data | Runs in CI; reported from the first run |
+
+The **adaptive router** chooses, from calibration data alone, between
+confidence ranking and the learned combination of signals. It kept 12 of the
+learned router's 13 clear wins and none of its 7 clear losses, so its mean gain
+was higher. G4 missed because most cells use flexible models, where no gain is
+available. See
+[`reports/Generalisation_Study_Report.md`](reports/Generalisation_Study_Report.md)
+and reproduce with `trustlens-generalisation-study`.
 
 The locked governance rules are unchanged until new development evidence
 supports a change. Each limitation of the original experiment and how it was
@@ -327,16 +350,18 @@ recorded in [`CHANGELOG.md`](CHANGELOG.md). TrustLens AI is available under the
 
 | Limitation | Status |
 |---|---|
-| Routing evidence on real credit data | Runs in CI on South German Credit and is uploaded as a build artifact |
+| Routing evidence on real credit data | Runs in CI on South German Credit and FICO HELOC, including the preregistered G5 test; uploaded as a build artifact |
 | Exploratory findings unconfirmed | Tested in two preregistered studies. The OOD-gate finding replicated, and the capacity dependence was confirmed |
-| One primary model | Three model families now tested |
+| One primary model | Logistic regression plus forest and boosting capacity ladders |
+| No measure of fit | Misfit gap confirmed as a predictor of when extra signals help |
+| Proposed policy untested | Adaptive router tested: never worse than confidence in 59 cells |
 | Human factors untested | Answer leak in the contract arm fixed before data collection. Offline survey and aggregate-only analysis are ready; participants still needed |
 | Reviewer behaviour simulated | Sensitivity analysis only, until the pilot runs |
 | Old, small credit dataset (1973–75, 200-record holdout) | Open. Needs contemporary data under a licence that allows research use |
 | No dated (temporal) validation | Open. Same dependency |
 | Protected-group fairness | Open. The source data cannot support it; subgroup checks are diagnostics only |
 | Monitoring has no live traffic | Open. Infrastructure is tested but not deployed |
-| No peer review | Open. Preprints on Zenodo |
+| No peer review | Open. Preprints on Zenodo; `.zenodo.json` and [`docs/RELEASING.md`](docs/RELEASING.md) archive each release automatically |
 
 ## Safety and scope
 
@@ -361,8 +386,9 @@ real lending, employment, legal, medical, or security decisions.
   families; pilot answer-leak fix, offline survey and aggregate-only analysis.
 - Completed: preregistered capacity test (3 of 4 hypotheses confirmed), and an
   updated research report and supervisor summary.
-- Next: run the usability pilot, test capacity-dependent routing on real credit
-  data, a separate review capacity for OOD flags in the
+- Completed: preregistered generalisation study (boosting ladder, misfit gap,
+  adaptive router), a credit-domain G5 test in CI, and Zenodo release metadata.
+- Next: run the usability pilot, report G5 from CI, a separate review capacity for OOD flags in the
   next locked release, prospective contemporary credit validation, external telemetry/alert
   delivery, managed identity/secrets, an independently reviewed human-factors
   pilot and computer-vision anomaly detection.

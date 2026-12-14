@@ -1,0 +1,36 @@
+{
+  "title": "TrustLens AI: Human-Governed Machine Learning for Reliability-Aware Risk Classification (research software)",
+  "upload_type": "software",
+  "description": "<p>Research software for human-governed, reliability-aware machine learning: calibrated cost-sensitive classification, drift and out-of-distribution screening, explainability, human-review routing and chained audit records.</p><p>Includes three preregistered routing studies testing whether governance signals route model errors to human review better than confidence alone. Preregistration documents are committed before their results in the repository history.</p><p>Educational research prototype; not for real lending or other high-stakes decisions.</p>",
+  "creators": [
+    {
+      "name": "Moharampudi, Akshith",
+      "orcid": "0009-0009-3177-8492"
+    }
+  ],
+  "license": "Apache-2.0",
+  "access_right": "open",
+  "keywords": [
+    "responsible AI",
+    "machine learning governance",
+    "probability calibration",
+    "selective prediction",
+    "learning to defer",
+    "out-of-distribution detection",
+    "human-in-the-loop review",
+    "preregistration"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.22664688",
+      "relation": "isSupplementTo",
+      "scheme": "doi",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "https://github.com/akshith2001/trustlens-ai",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}

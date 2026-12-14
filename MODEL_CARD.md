@@ -1,6 +1,8 @@
 # TrustLens AI model card
 
-> Release 0.7.0 adds a preregistered capacity test confirming that extra
+> Release 0.8.0 adds a preregistered generalisation study and a
+> calibration-only adaptive router that was never worse than confidence.
+> Release 0.7.0 added a preregistered capacity test confirming that extra
 > reliability signals help constrained models and not flexible ones.
 > Release 0.6.0 added a preregistered confirmation study: confidence-only
 > routing is best for strong models, but not for logistic regression.

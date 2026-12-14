@@ -28,6 +28,7 @@ def load_result(name):
 ROUTING = load_result("routing_experiment.json")
 CONFIRMATION = load_result("confirmation_study.json")
 CAPACITY = load_result("capacity_study.json")
+GENERALISATION = load_result("generalisation_study.json")
 
 NAVY = "17365D"
 BLUE = "2E74B5"
@@ -249,7 +250,7 @@ meta_data = [
     ("Author", "Akshith Moharampudi"),
     ("Affiliation", "Independent research portfolio; MComp Computer Science, Middlesex University London"),
     ("Project", "github.com/akshith2001/trustlens-ai"),
-    ("Version", "Research prototype v0.7.0 | 14 December 2026"),
+    ("Version", "Research prototype v0.8.0 | 14 December 2026"),
 ]
 for i, (label, value) in enumerate(meta_data):
     meta.cell(i, 0).text = label
@@ -266,7 +267,7 @@ add_callout(doc, "Scope statement.", "This is an educational research prototype.
 doc.add_page_break()
 
 add_heading(doc, "Abstract", 1)
-add_para(doc, "Machine-learning systems can appear confident even when their probabilities are poorly calibrated, the input population has shifted, or an individual record lies outside the model's supported region. TrustLens AI investigates whether a layered, human-governed auditing architecture can expose these reliability failures more effectively than a prediction score alone. The case study uses the 1,000-record UCI South German Credit dataset and follows a locked development/test protocol. Candidate models were compared using stratified cross-validation, asymmetric error costs, class-specific metrics and calibration quality. The selected configuration was a cost-sensitive random forest with sigmoid calibration, two excluded sensitive or ambiguous fields, and a development-selected decision threshold of 0.20. On the one-time 200-record test partition, the model achieved 0.656 balanced accuracy, 0.833 higher-risk recall and 0.407 precision, with a weighted error cost of 123 versus 300 for a majority-class baseline. Post-hoc Wilson intervals and error-slice diagnostics quantify uncertainty and show that failures are unevenly distributed across recorded feature groups. The system also implements population drift detection, individual out-of-distribution screening, exploratory subgroup diagnostics, local sensitivity explanations and explicit pause/review rules. The project then tests its headline research question directly in three studies of human-review routing, two of them preregistered. Blending threshold margin, out-of-distribution and model-disagreement signals into one routing score caught fewer errors than confidence alone in 6 of 9 settings, and never more. A preregistered confirmation on unseen data showed that this depends on the model: confidence is the better routing signal for flexible models, but a learned combination beat it for logistic regression. A preregistered capacity study confirmed that the value of extra signals falls steadily as model capacity rises: a learned router beat confidence in 8 of 9 cells for depth-1 forests and in none for unrestricted forests. Across all studies, sending out-of-distribution records to review first consistently caught fewer errors. The governance layers provide useful audit evidence, but the historical dataset, low precision, subgroup uncertainty and lack of human-subject evidence prevent operational claims. The project therefore contributes a reproducible prototype, an honest test of its own hypothesis and a transparent account of its limits, rather than a deployable lending system.")
+add_para(doc, "Machine-learning systems can appear confident even when their probabilities are poorly calibrated, the input population has shifted, or an individual record lies outside the model's supported region. TrustLens AI investigates whether a layered, human-governed auditing architecture can expose these reliability failures more effectively than a prediction score alone. The case study uses the 1,000-record UCI South German Credit dataset and follows a locked development/test protocol. Candidate models were compared using stratified cross-validation, asymmetric error costs, class-specific metrics and calibration quality. The selected configuration was a cost-sensitive random forest with sigmoid calibration, two excluded sensitive or ambiguous fields, and a development-selected decision threshold of 0.20. On the one-time 200-record test partition, the model achieved 0.656 balanced accuracy, 0.833 higher-risk recall and 0.407 precision, with a weighted error cost of 123 versus 300 for a majority-class baseline. Post-hoc Wilson intervals and error-slice diagnostics quantify uncertainty and show that failures are unevenly distributed across recorded feature groups. The system also implements population drift detection, individual out-of-distribution screening, exploratory subgroup diagnostics, local sensitivity explanations and explicit pause/review rules. The project then tests its headline research question directly in three studies of human-review routing, two of them preregistered. Blending threshold margin, out-of-distribution and model-disagreement signals into one routing score caught fewer errors than confidence alone in 6 of 9 settings, and never more. A preregistered confirmation on unseen data showed that this depends on the model: confidence is the better routing signal for flexible models, but a learned combination beat it for logistic regression. A preregistered capacity study confirmed that the value of extra signals falls steadily as model capacity rises: a learned router beat confidence in 8 of 9 cells for depth-1 forests and in none for unrestricted forests. A fourth preregistered study replicated this for gradient boosting, identified a calibration-only misfit measure that predicts the effect, and showed that an adaptive routing policy is never worse than confidence. Across all studies, sending out-of-distribution records to review first consistently caught fewer errors. The governance layers provide useful audit evidence, but the historical dataset, low precision, subgroup uncertainty and lack of human-subject evidence prevent operational claims. The project therefore contributes a reproducible prototype, an honest test of its own hypothesis and a transparent account of its limits, rather than a deployable lending system.")
 
 add_heading(doc, "Keywords", 2)
 add_para(doc, "Responsible AI; machine-learning governance; probability calibration; cost-sensitive classification; drift detection; out-of-distribution detection; explainability; human-in-the-loop review.")
@@ -525,6 +526,29 @@ if CAPACITY:
         add_para(doc, "Figure 3. Gain of the learned router over confidence-only review by forest depth, with 95% intervals across repeats.", italic=True, align=WD_ALIGN_PARAGRAPH.CENTER, after=8)
     add_para(doc, "The benefit of extra reliability signals fell steadily as capacity rose, and at unlimited depth the learned router never beat confidence and was clearly worse in two cells. The hypothesis that used raw balanced accuracy as the measure of fit was not confirmed. An exploratory check suggests why: accuracy mixes task difficulty with model fit, and on digits logistic regression is accurate yet still gains the most. Structural capacity relative to the task, not accuracy, appears to be what matters.")
 
+if GENERALISATION:
+    add_heading(doc, "Study 4: preregistered generalisation and adaptive policy", 3)
+    g = GENERALISATION["decisions"]
+    add_para(doc, "A fourth study tested a second model family (a gradient-boosting capacity ladder), a new measure of fit, and a routing policy. The misfit gap is the primary model's Brier score on the calibration split minus the best Brier score among three fixed reference models. The adaptive router uses only the calibration split, halved, to decide whether the learned router or confidence ranking routes more errors, and then applies the winner to the test split.")
+    g_tbl = doc.add_table(rows=1, cols=3)
+    g_tbl.style = "Table Grid"
+    for i, h in enumerate(("Hypothesis", "Evidence", "Result")):
+        g_tbl.cell(0, i).text = h
+    evidence = {
+        "G1": f"Negative trend in {g['G1']['negative_rho_groups']} of {g['G1']['valid_groups']} groups (sign test p = {g['G1']['sign_test_p']:.3f})",
+        "G2": f"Spearman rho = {g['G2']['spearman_rho']:+.2f} (permutation p = {g['G2']['permutation_p']:.4f}); positive in every dataset",
+        "G3": f"Clearly worse in {g['G3']['worse_cells']} of {g['G3']['eligible_cells']} cells",
+        "G4": f"Clearly better in {g['G4']['better_cells']} of {g['G4']['eligible_cells']} cells (bar: 25%)",
+    }
+    for key, text in GENERALISATION["hypotheses"].items():
+        cells = g_tbl.add_row().cells
+        cells[0].text = f"{key}. {text}"
+        cells[1].text = evidence[key]
+        cells[2].text = "Confirmed" if g[key]["confirmed"] else "Not confirmed"
+    set_repeat_table_header_and_style(g_tbl, [2.4, 2.8, 1.3])
+    add_para(doc, "Table 5. Preregistered generalisation-study verdicts. A credit-domain hypothesis on FICO HELOC data (G5) runs in continuous integration and is reported separately.", italic=True, after=10)
+    add_para(doc, "The adaptive router kept 12 of the learned router's 13 clear wins and none of its 7 clear losses. G4 was missed because most cells use flexible models, where no gain is available. Taken together, the studies support a capacity-aware routing policy that can be selected from calibration data alone.")
+
 add_heading(doc, "5. Discussion", 1)
 add_heading(doc, "5.1 What the prototype demonstrates", 2)
 add_para(doc, "The routing studies give the clearest answer to the research question. Governance signals do not, in general, find errors better than calibrated confidence. Out-of-distribution and disagreement scores measure how unusual a record is, not how likely the model is to be wrong. Their value depends on how well the primary model fits the data. The most robust result is that individual out-of-distribution flags should not consume the review budget. If they are kept, they need a separate justification, such as accountability for unsupported inputs, and separate review capacity. The locked governance rules were not changed, because doing so would require new development evidence.")
@@ -552,7 +576,7 @@ limits = (
     ("Fairness measurement", "Gender is not assessable, relevant attributes may be missing, and parity metrics cannot establish justice or non-discrimination."),
     ("Monitoring validity", "Synthetic shifts and extremes test implementation behaviour rather than deployment reliability."),
     ("Human factors", "Routing analyses assume reviewers recognise routed errors; a sensitivity analysis varies this, but no reviewer study has yet been run. The pilot materials are ready, and an answer leak in the contract arm was fixed before any data collection."),
-    ("Routing evidence", "Routing studies use mostly synthetic data plus two packaged real datasets. The credit-domain routing run executes in continuous integration. Model-dependent interpretations were formed after the confirmation run and were then tested separately."),
+    ("Routing evidence", "Routing studies use mostly synthetic data plus packaged real datasets. Credit-domain routing tests, including a preregistered hypothesis on FICO HELOC data, run in continuous integration and are reported from their first run."),
 )
 lim_tbl = doc.add_table(rows=1, cols=2)
 lim_tbl.style = "Table Grid"

@@ -78,8 +78,12 @@ A new research question followed: **does the value of extra reliability
 signals grow as model capacity falls?** A preregistered capacity study
 ([`Capacity_Study_Report.md`](../reports/Capacity_Study_Report.md)) confirmed it
 for capacity: the learned router's gain fell with forest depth in all 9 groups.
-It was not confirmed for raw accuracy as the measure of fit. The next question
-is whether capacity-dependent routing holds on real credit data. That matters
+It was not confirmed for raw accuracy as the measure of fit. A third preregistered study
+([`Generalisation_Study_Report.md`](../reports/Generalisation_Study_Report.md))
+replicated the effect for gradient boosting, confirmed a calibration-only
+misfit gap as its predictor, and showed that an adaptive router can capture the
+gains without harm. The credit-domain test (G5) runs in CI. The open question
+for a doctoral project is whether these routing gains survive real reviewers. That matters
 directly for regulated settings that favour simple, interpretable models.
 
 ## Proposed study

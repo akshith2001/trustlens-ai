@@ -2,6 +2,26 @@
 
 All notable research-software changes are documented here.
 
+## 0.8.0 - 2026-12-14
+
+### Added
+
+- Preregistered generalisation study (`trustlens-generalisation-study`):
+  gradient-boosting capacity ladder, misfit gap (calibration Brier score minus
+  the best fixed-family Brier score) and a calibration-only adaptive router;
+  see `docs/preregistration_generalisation.md`.
+- Credit-domain hypothesis G5 on FICO HELOC, run in CI with
+  `--credit` and uploaded with the other credit evidence.
+- `.zenodo.json` and `docs/RELEASING.md` so each GitHub release is archived on
+  Zenodo and the preprint can be versioned.
+- Research report and one-page summary updated with the generalisation study.
+
+### Findings
+
+- G1, G2 and G3 confirmed; G4 not confirmed (12 of 59 cells against a 25%
+  bar). The adaptive router kept 12 of 13 learned-router wins and 0 of 7
+  losses.
+
 ## 0.7.0 - 2026-12-14
 
 ### Added

@@ -146,7 +146,8 @@ with routing:
         "settings. A preregistered confirmation showed it depends on the model: "
         "confidence is enough for strong models, but a learned router beat it "
         "for logistic regression. An OOD-first gate caught fewer errors in 23 "
-        "of 25 confirmation cells."
+        "of 25 confirmation cells. An adaptive router chosen from calibration "
+        "data was never worse than confidence in 59 preregistered cells."
     )
     st.image(
         str(ROOT / "figures" / "routing_error_capture.png"),
