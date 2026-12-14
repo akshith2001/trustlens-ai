@@ -2,7 +2,8 @@
 
 ## Status
 
-**Designed; not yet run.** This document specifies an independent exploratory
+**Designed; not yet run.** Tools to run it are in [`pilot/`](pilot/README.md).
+This document specifies an independent exploratory
 usability pilot. It is not evidence of effectiveness, external validation,
 ethics approval or suitability for real credit decisions.
 
@@ -34,6 +35,24 @@ The evidence contract contains:
 
 Participants are assigned to one arm. The scoring key remains hidden until
 completion.
+
+## Protocol amendment 1 (2026-12-14, before any data collection)
+
+**Problem.** Every vignette's `required_action` field restates the scoring key
+(for example "Pause processing and investigate…" on a case scored
+`pause_and_investigate`). Showing it in arm C would let participants copy the
+answer. Arm C would then score near 100% by construction, and the primary
+outcome would measure reading rather than judgement.
+
+**Change.** During the decision task, arm C shows provenance, uncertainty,
+limitations and permitted interpretation, but not the required action. The
+required action is shown on the feedback screen after the response is locked.
+The primary outcome therefore tests whether the evidence lets people *infer*
+the defensible action.
+
+**Consequence.** Arm C tests a weaker but more informative version of the
+evidence contract. A future study can add a fourth arm with the directive shown,
+to measure compliance separately from understanding.
 
 ## Vignette bank
 

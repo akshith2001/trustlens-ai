@@ -63,6 +63,14 @@ jobs:
           --output routing-smoke-test.json
           --report routing-smoke-test.md
 
+      - name: Verify confirmation study and pilot tools
+        run: >-
+          trustlens-confirmation-study --repeats 2
+          --output confirmation-smoke-test.json
+          --report confirmation-smoke-test.md &&
+          trustlens-pilot-survey --output pilot-survey-smoke-test.html &&
+          trustlens-pilot-analysis --simulate 3 --report pilot-analysis-smoke-test.md
+
       - name: Run routing experiment on South German Credit
         if: matrix.python-version == '3.13'
         run: >-

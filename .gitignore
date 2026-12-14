@@ -19,3 +19,8 @@ dist/
 .vscode/
 *.egg-info/
 
+
+# Pilot participant responses must never be committed
+pilot_responses/
+trustlens_pilot_*.csv
+simulated_pilot_responses.csv

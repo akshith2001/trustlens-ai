@@ -28,6 +28,10 @@ ACTIONS = {
     "pause_and_investigate",
 }
 ARMS = {"score", "explain", "contract"}
+# Protocol amendment 1 (2026-12-14, before any data collection): the
+# ``required_action`` field restates the scoring key, so it is withheld from the
+# contract arm during the decision task and shown only after the response.
+DECISION_HIDDEN_CONTRACT_FIELDS = frozenset({"required_action"})
 
 
 @dataclass(frozen=True)
@@ -104,8 +108,15 @@ def load_vignettes(path: Path) -> tuple[Vignette, ...]:
     return records
 
 
-def render_vignette(vignette: Vignette, arm: str) -> dict[str, Any]:
-    """Return exactly the information visible to one experimental arm."""
+def render_vignette(
+    vignette: Vignette, arm: str, *, reveal_directive: bool = False
+) -> dict[str, Any]:
+    """Return exactly the information visible to one experimental arm.
+
+    By default the contract's ``required_action`` is withheld because it would
+    reveal the scoring key (protocol amendment 1). Pass ``reveal_directive`` only
+    for the post-response feedback screen.
+    """
     if arm not in ARMS:
         raise ValueError(f"arm must be one of {sorted(ARMS)}")
     rendered: dict[str, Any] = {
@@ -121,7 +132,11 @@ def render_vignette(vignette: Vignette, arm: str) -> dict[str, Any]:
     if arm in {"explain", "contract"}:
         rendered["explanation"] = list(vignette.explanation)
     if arm == "contract":
-        rendered["evidence_contract"] = vignette.evidence_contract
+        rendered["evidence_contract"] = {
+            key: value
+            for key, value in vignette.evidence_contract.items()
+            if reveal_directive or key not in DECISION_HIDDEN_CONTRACT_FIELDS
+        }
     return rendered
 
 
@@ -148,6 +163,13 @@ def build_manifest(path: Path) -> dict[str, Any]:
             arm: sorted(render_vignette(vignettes[0], arm))
             for arm in ("score", "explain", "contract")
         },
+        "contract_fields_hidden_during_decision": sorted(
+            DECISION_HIDDEN_CONTRACT_FIELDS
+        ),
+        "protocol_amendments": [
+            "2026-12-14: required_action withheld from the contract arm during "
+            "the decision task because it restates the scoring key."
+        ],
         "locked_threshold": GOVERNED_DECISION_THRESHOLD,
         "source_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         "publication_boundary": "No participant data have been collected and no effectiveness claim is supported.",

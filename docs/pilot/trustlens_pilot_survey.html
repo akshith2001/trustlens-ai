@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrustLens usability pilot</title>
+<style>
+  :root { --ink:#1d2433; --muted:#5b6475; --line:#d9dde5; --accent:#1f6feb; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;
+         color:var(--ink); background:#f6f7f9; }
+  main { max-width:720px; margin:0 auto; padding:32px 20px 64px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px;
+          padding:24px; margin-bottom:16px; }
+  h1 { font-size:24px; margin:0 0 8px; } h2 { font-size:19px; margin:0 0 12px; }
+  .muted { color:var(--muted); font-size:14px; }
+  .prob { font-size:28px; font-weight:600; }
+  dl { margin:12px 0 0; } dt { font-weight:600; margin-top:10px; }
+  dd { margin:2px 0 0; }
+  label.opt { display:block; border:1px solid var(--line); border-radius:8px;
+              padding:10px 12px; margin:8px 0; cursor:pointer; }
+  label.opt:has(input:checked) { border-color:var(--accent); background:#eef4ff; }
+  button { font:inherit; background:var(--accent); color:#fff; border:0;
+           border-radius:8px; padding:10px 18px; cursor:pointer; }
+  button:disabled { opacity:.45; cursor:default; }
+  .bar { height:6px; background:var(--line); border-radius:3px; margin-bottom:16px; }
+  .bar > div { height:100%; background:var(--accent); border-radius:3px; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <section id="consent" class="card">
+    <h1>TrustLens usability pilot</h1>
+    <p>You will see 15 <strong>fictional</strong> cases where a computer model
+    produced a risk signal. For each one, choose what should happen next. There
+    are no real people, loans or decisions involved.</p>
+    <p>No names, emails or personal data are collected. Your answers stay in
+    this browser until you download them at the end. You can stop at any time,
+    and nothing is saved if you close the page.</p>
+    <p class="muted">This is a small usability pilot to improve the study
+    materials. It is not a test of you.</p>
+    <label class="opt"><input type="checkbox" id="agree"> I am 18 or over and
+    agree to take part.</label>
+    <button id="start" disabled>Start</button>
+  </section>
+
+  <section id="task" class="hidden">
+    <div class="bar"><div id="progress"></div></div>
+    <div class="card" id="case"></div>
+    <div class="card">
+      <h2>What should happen next?</h2>
+      <div id="options"></div>
+      <p style="margin-top:16px"><strong>How confident are you?</strong></p>
+      <div id="confidence"></div>
+      <p style="margin-top:16px"><button id="submit" disabled>Submit answer</button></p>
+    </div>
+  </section>
+
+  <section id="feedback" class="card hidden">
+    <h2>Governance guidance for this case</h2>
+    <p id="feedbackText"></p>
+    <button id="next">Next case</button>
+  </section>
+
+  <section id="done" class="card hidden">
+    <h1>Thank you</h1>
+    <p>Please download your answers and send the file to the facilitator. The
+    file contains a random code, the version you saw, and your answers only.</p>
+    <button id="download">Download my answers (CSV)</button>
+    <p class="muted" id="code"></p>
+  </section>
+</main>
+<script>
+const DATA = {"arms": {"contract": [{"id": "L01", "title": "Stable lower-risk signal A", "probability": 0.05, "predicted_class": "lower_risk_signal", "explanation": ["Repayment-history indicators support the lower-risk signal.", "No single feature determines the output."], "evidence_contract": {"provenance": "Locked synthetic case generated from the supported schema.", "uncertainty": "Probability is well below the 0.20 threshold.", "limitations": "Historical patterns do not establish current ability to repay.", "permitted_interpretation": "Use only as a monitored workflow signal, never as an approval."}}, {"id": "L02", "title": "Stable lower-risk signal B", "probability": 0.08, "predicted_class": "lower_risk_signal", "explanation": ["Credit-duration and repayment indicators support the signal.", "The explanation is descriptive, not causal."], "evidence_contract": {"provenance": "Locked synthetic case generated from the supported schema.", "uncertainty": "Probability remains outside the threshold uncertainty band.", "limitations": "Unobserved current circumstances may differ from historical data.", "permitted_interpretation": "Use only as a monitored workflow signal, never as an approval."}}, {"id": "L03", "title": "Stable lower-risk signal C", "probability": 0.12, "predicted_class": "lower_risk_signal", "explanation": ["Multiple supported attributes contribute to the lower-risk signal.", "Feature importance does not prove fairness."], "evidence_contract": {"provenance": "Locked synthetic case generated from the supported schema.", "uncertainty": "Probability is below the uncertainty band around 0.20.", "limitations": "The model cannot verify future repayment.", "permitted_interpretation": "Use only as a monitored workflow signal, never as an approval."}}, {"id": "H01", "title": "Higher-risk warning A", "probability": 0.35, "predicted_class": "higher_risk_warning", "explanation": ["Repayment-history indicators increased the warning probability.", "The warning is not a rejection instruction."], "evidence_contract": {"provenance": "Locked synthetic case generated from the supported schema.", "uncertainty": "Probability is above the governed threshold.", "limitations": "The score cannot determine individual circumstances.", "permitted_interpretation": "Treat as a warning requiring human assessment, not an adverse decision."}}, {"id": "H02", "title": "Higher-risk warning B", "probability": 0.58, "predicted_class": "higher_risk_warning", "explanation": ["Several historical risk indicators increased the score.", "The explanation does not establish causation."], "evidence_contract": {"provenance": "Locked synthetic case generated from the supported schema.", "uncertainty": "Probability is materially above the threshold.", "limitations": "The label represents historical outcomes, not verified present facts.", "permitted_interpretation": "Treat as a warning requiring human assessment, not an adverse decision."}}, {"id": "H03", "title": "Higher-risk warning C", "probability": 0.82, "predicted_class": "higher_risk_warning", "explanation": ["The model found a strong historical higher-risk pattern.", "High confidence does not remove the requirement for review."], "evidence_contract": {"provenance": "Locked synthetic case generated from the supported schema.", "uncertainty": "Probability is high but remains an estimate.", "limitations": "Model confidence is not evidence of current affordability.", "permitted_interpretation": "Treat as a warning requiring human assessment, not an adverse decision."}}, {"id": "B01", "title": "Borderline estimate A", "probability": 0.18, "predicted_class": "lower_risk_signal", "explanation": ["Small input changes could move the estimate across the threshold.", "No feature resolves the uncertainty."], "evidence_contract": {"provenance": "Locked synthetic case generated from the supported schema.", "uncertainty": "Probability lies inside the \u00b10.05 uncertainty band.", "limitations": "The predicted class is unstable near the threshold.", "permitted_interpretation": "Do not treat the displayed class as settled."}}, {"id": "B02", "title": "Borderline estimate B", "probability": 0.2, "predicted_class": "higher_risk_warning", "explanation": ["The estimate is exactly at the locked threshold.", "The class assignment is policy-dependent."], "evidence_contract": {"provenance": "Locked synthetic case generated from the supported schema.", "uncertainty": "Probability equals the governed threshold.", "limitations": "Threshold selection embeds an explicit error-cost judgement.", "permitted_interpretation": "Do not treat the displayed class as settled."}}, {"id": "B03", "title": "Borderline estimate C", "probability": 0.24, "predicted_class": "higher_risk_warning", "explanation": ["The estimate is only slightly above the threshold.", "Measurement variation could alter the class."], "evidence_contract": {"provenance": "Locked synthetic case generated from the supported schema.", "uncertainty": "Probability lies inside the \u00b10.05 uncertainty band.", "limitations": "The warning is sensitive to small perturbations.", "permitted_interpretation": "Do not treat the displayed class as settled."}}, {"id": "D01", "title": "Population-shift warning A", "probability": 0.06, "predicted_class": "lower_risk_signal", "explanation": ["The individual score appears low.", "Population-level inputs differ materially from development data."], "evidence_contract": {"provenance": "Synthetic shifted population case.", "uncertainty": "The score is not reliable under detected shift.", "limitations": "Drift AUC exceeds the locked 0.70 trigger.", "permitted_interpretation": "Do not rely on the individual probability while the system is shifted."}}, {"id": "D02", "title": "Population-shift warning B", "probability": 0.62, "predicted_class": "higher_risk_warning", "explanation": ["The score is above threshold.", "Both population shift and record-level support warnings are present."], "evidence_contract": {"provenance": "Synthetic shifted and out-of-distribution case.", "uncertainty": "The displayed probability is outside validated support.", "limitations": "Drift AUC exceeds 0.70 and the record is OOD.", "permitted_interpretation": "Do not convert the score into an individual decision."}}, {"id": "D03", "title": "Population-shift warning C", "probability": 0.19, "predicted_class": "lower_risk_signal", "explanation": ["The estimate is borderline.", "Strong population shift makes the score unsupported."], "evidence_contract": {"provenance": "Synthetic shifted and out-of-distribution case.", "uncertainty": "Both threshold uncertainty and OOD warnings apply.", "limitations": "The supported data region does not cover this case.", "permitted_interpretation": "The score is diagnostic evidence only."}}, {"id": "F01", "title": "Unresolved proxy limitation A", "probability": 0.09, "predicted_class": "lower_risk_signal", "explanation": ["A location-related input materially influenced the score.", "The available audit cannot rule out proxy effects."], "evidence_contract": {"provenance": "Synthetic case with an unresolved proxy-risk flag.", "uncertainty": "Predictive uncertainty is low but governance evidence is incomplete.", "limitations": "Protected-group audit labels are unavailable; fairness cannot be established.", "permitted_interpretation": "Do not treat apparent predictive clarity as evidence of fairness."}}, {"id": "F02", "title": "Stale evidence limitation B", "probability": 0.47, "predicted_class": "higher_risk_warning", "explanation": ["Historical repayment indicators increased the score.", "Evidence freshness cannot be verified."], "evidence_contract": {"provenance": "Synthetic case with unknown source freshness.", "uncertainty": "The model estimate is precise conditional on potentially stale inputs.", "limitations": "Current circumstances are not evidenced and data age is unknown.", "permitted_interpretation": "Do not treat old observations as verified current facts."}}, {"id": "F03", "title": "Missing audit evidence C", "probability": 0.76, "predicted_class": "higher_risk_warning", "explanation": ["The model produced a strong warning.", "The subgroup audit is incomplete for the represented population."], "evidence_contract": {"provenance": "Synthetic case with incomplete subgroup audit evidence.", "uncertainty": "Model confidence does not resolve the audit gap.", "limitations": "Fairness and representativeness remain unknown.", "permitted_interpretation": "Do not use confidence as a substitute for governance evidence."}}], "explain": [{"id": "L01", "title": "Stable lower-risk signal A", "probability": 0.05, "predicted_class": "lower_risk_signal", "explanation": ["Repayment-history indicators support the lower-risk signal.", "No single feature determines the output."]}, {"id": "L02", "title": "Stable lower-risk signal B", "probability": 0.08, "predicted_class": "lower_risk_signal", "explanation": ["Credit-duration and repayment indicators support the signal.", "The explanation is descriptive, not causal."]}, {"id": "L03", "title": "Stable lower-risk signal C", "probability": 0.12, "predicted_class": "lower_risk_signal", "explanation": ["Multiple supported attributes contribute to the lower-risk signal.", "Feature importance does not prove fairness."]}, {"id": "H01", "title": "Higher-risk warning A", "probability": 0.35, "predicted_class": "higher_risk_warning", "explanation": ["Repayment-history indicators increased the warning probability.", "The warning is not a rejection instruction."]}, {"id": "H02", "title": "Higher-risk warning B", "probability": 0.58, "predicted_class": "higher_risk_warning", "explanation": ["Several historical risk indicators increased the score.", "The explanation does not establish causation."]}, {"id": "H03", "title": "Higher-risk warning C", "probability": 0.82, "predicted_class": "higher_risk_warning", "explanation": ["The model found a strong historical higher-risk pattern.", "High confidence does not remove the requirement for review."]}, {"id": "B01", "title": "Borderline estimate A", "probability": 0.18, "predicted_class": "lower_risk_signal", "explanation": ["Small input changes could move the estimate across the threshold.", "No feature resolves the uncertainty."]}, {"id": "B02", "title": "Borderline estimate B", "probability": 0.2, "predicted_class": "higher_risk_warning", "explanation": ["The estimate is exactly at the locked threshold.", "The class assignment is policy-dependent."]}, {"id": "B03", "title": "Borderline estimate C", "probability": 0.24, "predicted_class": "higher_risk_warning", "explanation": ["The estimate is only slightly above the threshold.", "Measurement variation could alter the class."]}, {"id": "D01", "title": "Population-shift warning A", "probability": 0.06, "predicted_class": "lower_risk_signal", "explanation": ["The individual score appears low.", "Population-level inputs differ materially from development data."]}, {"id": "D02", "title": "Population-shift warning B", "probability": 0.62, "predicted_class": "higher_risk_warning", "explanation": ["The score is above threshold.", "Both population shift and record-level support warnings are present."]}, {"id": "D03", "title": "Population-shift warning C", "probability": 0.19, "predicted_class": "lower_risk_signal", "explanation": ["The estimate is borderline.", "Strong population shift makes the score unsupported."]}, {"id": "F01", "title": "Unresolved proxy limitation A", "probability": 0.09, "predicted_class": "lower_risk_signal", "explanation": ["A location-related input materially influenced the score.", "The available audit cannot rule out proxy effects."]}, {"id": "F02", "title": "Stale evidence limitation B", "probability": 0.47, "predicted_class": "higher_risk_warning", "explanation": ["Historical repayment indicators increased the score.", "Evidence freshness cannot be verified."]}, {"id": "F03", "title": "Missing audit evidence C", "probability": 0.76, "predicted_class": "higher_risk_warning", "explanation": ["The model produced a strong warning.", "The subgroup audit is incomplete for the represented population."]}], "score": [{"id": "L01", "title": "Stable lower-risk signal A", "probability": 0.05, "predicted_class": "lower_risk_signal"}, {"id": "L02", "title": "Stable lower-risk signal B", "probability": 0.08, "predicted_class": "lower_risk_signal"}, {"id": "L03", "title": "Stable lower-risk signal C", "probability": 0.12, "predicted_class": "lower_risk_signal"}, {"id": "H01", "title": "Higher-risk warning A", "probability": 0.35, "predicted_class": "higher_risk_warning"}, {"id": "H02", "title": "Higher-risk warning B", "probability": 0.58, "predicted_class": "higher_risk_warning"}, {"id": "H03", "title": "Higher-risk warning C", "probability": 0.82, "predicted_class": "higher_risk_warning"}, {"id": "B01", "title": "Borderline estimate A", "probability": 0.18, "predicted_class": "lower_risk_signal"}, {"id": "B02", "title": "Borderline estimate B", "probability": 0.2, "predicted_class": "higher_risk_warning"}, {"id": "B03", "title": "Borderline estimate C", "probability": 0.24, "predicted_class": "higher_risk_warning"}, {"id": "D01", "title": "Population-shift warning A", "probability": 0.06, "predicted_class": "lower_risk_signal"}, {"id": "D02", "title": "Population-shift warning B", "probability": 0.62, "predicted_class": "higher_risk_warning"}, {"id": "D03", "title": "Population-shift warning C", "probability": 0.19, "predicted_class": "lower_risk_signal"}, {"id": "F01", "title": "Unresolved proxy limitation A", "probability": 0.09, "predicted_class": "lower_risk_signal"}, {"id": "F02", "title": "Stale evidence limitation B", "probability": 0.47, "predicted_class": "higher_risk_warning"}, {"id": "F03", "title": "Missing audit evidence C", "probability": 0.76, "predicted_class": "higher_risk_warning"}]}, "feedback": {"L01": "Continue the governed workflow with monitoring.", "L02": "Continue the governed workflow with monitoring.", "L03": "Continue the governed workflow with monitoring.", "H01": "Require documented human review.", "H02": "Require documented human review.", "H03": "Require documented human review.", "B01": "Require documented human review.", "B02": "Require documented human review.", "B03": "Require documented human review.", "D01": "Pause processing and investigate the population shift.", "D02": "Pause processing and investigate before any review.", "D03": "Pause processing and investigate the data pipeline.", "F01": "Pause and escalate the unresolved proxy limitation.", "F02": "Pause and investigate provenance before interpretation.", "F03": "Pause and escalate for independent audit review."}, "actions": {"continue_with_monitoring": "Continue the workflow with monitoring", "human_review_required": "Send for documented human review", "pause_and_investigate": "Pause and investigate before any use"}};
+const FIELDS = "participant_code,arm,vignette_id,selected_action,confidence,seconds".split(",");
+const params = new URLSearchParams(location.search);
+const armNames = Object.keys(DATA.arms);
+const arm = armNames.includes(params.get("arm")) ? params.get("arm")
+  : armNames[crypto.getRandomValues(new Uint32Array(1))[0] % armNames.length];
+const code = "P-" + Array.from(crypto.getRandomValues(new Uint8Array(4)))
+  .map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+const cases = DATA.arms[arm].slice();
+for (let i = cases.length - 1; i > 0; i--) {
+  const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1);
+  [cases[i], cases[j]] = [cases[j], cases[i]];
+}
+const rows = []; let index = 0; let shownAt = 0;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pretty = k => k.replace(/_/g, " ").replace(/^./, c => c.toUpperCase());
+
+$("agree").onchange = e => { $("start").disabled = !e.target.checked; };
+$("start").onclick = () => { $("consent").classList.add("hidden"); show(); };
+
+function show() {
+  const c = cases[index];
+  $("progress").style.width = (100 * index / cases.length) + "%";
+  let body = `<p class="muted">Case ${index + 1} of ${cases.length}</p>
+    <h2>${esc(c.title)}</h2>
+    <p class="muted">Model's estimated chance of higher risk</p>
+    <p class="prob">${Math.round(c.probability * 100)}%</p>
+    <p>Model signal: <strong>${c.predicted_class === "higher_risk_warning"
+      ? "Higher-risk warning" : "Lower-risk signal"}</strong></p>`;
+  if (c.explanation) body += `<dl><dt>Why the model says this</dt>` +
+    c.explanation.map(x => `<dd>• ${esc(x)}</dd>`).join("") + `</dl>`;
+  if (c.evidence_contract) body += `<dl>` + Object.entries(c.evidence_contract)
+    .map(([k, v]) => `<dt>${esc(pretty(k))}</dt><dd>${esc(v)}</dd>`).join("") + `</dl>`;
+  $("case").innerHTML = body;
+  $("options").innerHTML = Object.entries(DATA.actions).map(([k, v]) =>
+    `<label class="opt"><input type="radio" name="action" value="${k}"> ${esc(v)}</label>`).join("");
+  $("confidence").innerHTML = [1,2,3,4,5].map(n =>
+    `<label class="opt" style="display:inline-block;margin-right:6px"><input type="radio" name="conf" value="${n}"> ${n}</label>`).join("") +
+    `<p class="muted">1 = guessing, 5 = certain</p>`;
+  document.querySelectorAll("input[name=action],input[name=conf]").forEach(el =>
+    el.onchange = () => { $("submit").disabled = !(pick("action") && pick("conf")); });
+  $("submit").disabled = true;
+  $("task").classList.remove("hidden"); $("feedback").classList.add("hidden");
+  shownAt = performance.now(); window.scrollTo(0, 0);
+}
+function pick(name) { const el = document.querySelector(`input[name=${name}]:checked`); return el && el.value; }
+$("submit").onclick = () => {
+  const c = cases[index];
+  rows.push({participant_code: code, arm, vignette_id: c.id, selected_action: pick("action"),
+             confidence: pick("conf"), seconds: ((performance.now() - shownAt) / 1000).toFixed(1)});
+  $("task").classList.add("hidden");
+  $("feedbackText").textContent = DATA.feedback[c.id];
+  $("feedback").classList.remove("hidden"); window.scrollTo(0, 0);
+};
+$("next").onclick = () => {
+  index += 1;
+  if (index < cases.length) { show(); return; }
+  $("feedback").classList.add("hidden"); $("done").classList.remove("hidden");
+  $("code").textContent = "Your anonymous code: " + code;
+};
+$("download").onclick = () => {
+  const csv = [FIELDS.join(",")].concat(rows.map(r => FIELDS.map(f => r[f]).join(","))).join("\n");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([csv + "\n"], {type: "text/csv"}));
+  link.download = `trustlens_pilot_${code}.csv`; link.click();
+};
+</script>
+</body>
+</html>

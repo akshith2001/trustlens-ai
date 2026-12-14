@@ -2,6 +2,38 @@
 
 All notable research-software changes are documented here.
 
+## 0.6.0 - 2026-12-14
+
+### Added
+
+- Preregistered confirmation study (`trustlens-confirmation-study`). The
+  hypotheses, unseen datasets, three primary models, seeds, eligibility and
+  decision rules were committed before the run; see
+  `docs/preregistration_confirmation.md`.
+- Primary-model option for the routing experiment: calibrated forest, logistic
+  regression and uncalibrated gradient boosting.
+- Offline pilot survey (`trustlens-pilot-survey`): one HTML file with no
+  network calls and no personal data; arm assignment by link or at random.
+- Aggregate-only pilot analysis (`trustlens-pilot-analysis`) with validation,
+  Wilson intervals, participant-level permutation tests and a simulated mode
+  that is stamped as a demonstration.
+- Facilitator guide in `docs/pilot/README.md`, and `.gitignore` rules that keep
+  participant responses out of the repository.
+- A "Known limitations" table in the README.
+
+### Fixed
+
+- Protocol amendment 1: the contract arm showed `required_action`, which
+  restates the scoring key. It is now withheld during the decision and shown
+  as feedback afterwards. This was fixed before any data collection.
+
+### Findings
+
+- No preregistered hypothesis was confirmed as stated. For forest and
+  boosting models, confidence remained the best router. For logistic
+  regression, a learned router beat confidence in 7 of 9 eligible cells. The
+  OOD-first gate was clearly worse in 23 of 25 eligible cells.
+
 ## 0.5.0 - 2026-12-14
 
 ### Added

@@ -1,6 +1,8 @@
 # TrustLens AI model card
 
-> Release 0.5.0 adds a preregistered-style routing experiment testing whether
+> Release 0.6.0 adds a preregistered confirmation study: confidence-only
+> routing is best for strong models, but not for logistic regression.
+> Release 0.5.0 added a preregistered-style routing experiment testing whether
 > blended reliability signals find model errors better than confidence alone.
 > They did not, and an OOD-first gate also caught fewer errors. The locked
 > rules are unchanged; this is recorded for the next locked release.

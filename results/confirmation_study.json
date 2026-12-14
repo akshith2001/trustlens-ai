@@ -1,0 +1,950 @@
+{
+  "cells": [
+    {
+      "condition": "in_distribution",
+      "confidence_capture": 0.64371,
+      "dataset": "synthetic_confirm_imbalanced",
+      "eligible": true,
+      "governance_composite": {
+        "ci95": [
+          -0.222076,
+          -0.147025
+        ],
+        "difference": -0.184551,
+        "verdict": "worse"
+      },
+      "learned_router": {
+        "ci95": [
+          -0.035386,
+          0.008665
+        ],
+        "difference": -0.013361,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 86.3,
+      "ood_gate_then_confidence": {
+        "ci95": [
+          -0.114552,
+          -0.061152
+        ],
+        "difference": -0.087852,
+        "verdict": "worse"
+      },
+      "primary_model": "calibrated_forest"
+    },
+    {
+      "condition": "covariate_shift",
+      "confidence_capture": 0.617426,
+      "dataset": "synthetic_confirm_imbalanced",
+      "eligible": true,
+      "governance_composite": {
+        "ci95": [
+          -0.182963,
+          -0.140937
+        ],
+        "difference": -0.16195,
+        "verdict": "worse"
+      },
+      "learned_router": {
+        "ci95": [
+          -0.028703,
+          0.0191
+        ],
+        "difference": -0.004801,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 212.8,
+      "ood_gate_then_confidence": {
+        "ci95": [
+          -0.273278,
+          -0.148101
+        ],
+        "difference": -0.21069,
+        "verdict": "worse"
+      },
+      "primary_model": "calibrated_forest"
+    },
+    {
+      "condition": "measurement_noise",
+      "confidence_capture": 0.516301,
+      "dataset": "synthetic_confirm_imbalanced",
+      "eligible": true,
+      "governance_composite": {
+        "ci95": [
+          -0.156851,
+          -0.090488
+        ],
+        "difference": -0.12367,
+        "verdict": "worse"
+      },
+      "learned_router": {
+        "ci95": [
+          -0.020314,
+          0.010543
+        ],
+        "difference": -0.004885,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 126.6,
+      "ood_gate_then_confidence": {
+        "ci95": [
+          -0.186306,
+          -0.110768
+        ],
+        "difference": -0.148537,
+        "verdict": "worse"
+      },
+      "primary_model": "calibrated_forest"
+    },
+    {
+      "condition": "in_distribution",
+      "confidence_capture": 0.470196,
+      "dataset": "synthetic_confirm_imbalanced",
+      "eligible": true,
+      "governance_composite": {
+        "ci95": [
+          -0.043931,
+          7e-06
+        ],
+        "difference": -0.021962,
+        "verdict": "no clear difference"
+      },
+      "learned_router": {
+        "ci95": [
+          0.056052,
+          0.126843
+        ],
+        "difference": 0.091448,
+        "verdict": "better"
+      },
+      "mean_test_errors": 137.5,
+      "ood_gate_then_confidence": {
+        "ci95": [
+          -0.062716,
+          -0.028103
+        ],
+        "difference": -0.045409,
+        "verdict": "worse"
+      },
+      "primary_model": "logistic"
+    },
+    {
+      "condition": "covariate_shift",
+      "confidence_capture": 0.493206,
+      "dataset": "synthetic_confirm_imbalanced",
+      "eligible": true,
+      "governance_composite": {
+        "ci95": [
+          -0.009859,
+          0.025957
+        ],
+        "difference": 0.008049,
+        "verdict": "no clear difference"
+      },
+      "learned_router": {
+        "ci95": [
+          0.065987,
+          0.107143
+        ],
+        "difference": 0.086565,
+        "verdict": "better"
+      },
+      "mean_test_errors": 300.4,
+      "ood_gate_then_confidence": {
+        "ci95": [
+          -0.202331,
+          -0.112554
+        ],
+        "difference": -0.157443,
+        "verdict": "worse"
+      },
+      "primary_model": "logistic"
+    },
+    {
+      "condition": "measurement_noise",
+      "confidence_capture": 0.417691,
+      "dataset": "synthetic_confirm_imbalanced",
+      "eligible": true,
+      "governance_composite": {
+        "ci95": [
+          -0.016898,
+          0.043813
+        ],
+        "difference": 0.013458,
+        "verdict": "no clear difference"
+      },
+      "learned_router": {
+        "ci95": [
+          0.042857,
+          0.106119
+        ],
+        "difference": 0.074488,
+        "verdict": "better"
+      },
+      "mean_test_errors": 152.9,
+      "ood_gate_then_confidence": {
+        "ci95": [
+          -0.095707,
+          -0.040798
+        ],
+        "difference": -0.068252,
+        "verdict": "worse"
+      },
+      "primary_model": "logistic"
+    },
+    {
+      "condition": "in_distribution",
+      "confidence_capture": 0.623812,
+      "dataset": "synthetic_confirm_imbalanced",
+      "eligible": true,
+      "governance_composite": {
+        "ci95": [
+          -0.242063,
+          -0.132923
+        ],
+        "difference": -0.187493,
+        "verdict": "worse"
+      },
+      "learned_router": {
+        "ci95": [
+          -0.023204,
+          0.014423
+        ],
+        "difference": -0.004391,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 78.1,
+      "ood_gate_then_confidence": {
+        "ci95": [
+          -0.076343,
+          -0.011494
+        ],
+        "difference": -0.043918,
+        "verdict": "worse"
+      },
+      "primary_model": "uncalibrated_boosting"
+    },
+    {
+      "condition": "covariate_shift",
+      "confidence_capture": 0.605045,
+      "dataset": "synthetic_confirm_imbalanced",
+      "eligible": true,
+      "governance_composite": {
+        "ci95": [
+          -0.184653,
+          -0.106827
+        ],
+        "difference": -0.14574,
+        "verdict": "worse"
+      },
+      "learned_router": {
+        "ci95": [
+          -0.001111,
+          0.012848
+        ],
+        "difference": 0.005869,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 182.7,
+      "ood_gate_then_confidence": {
+        "ci95": [
+          -0.299602,
+          -0.110724
+        ],
+        "difference": -0.205163,
+        "verdict": "worse"
+      },
+      "primary_model": "uncalibrated_boosting"
+    },
+    {
+      "condition": "measurement_noise",
+      "confidence_capture": 0.533148,
+      "dataset": "synthetic_confirm_imbalanced",
+      "eligible": true,
+      "governance_composite": {
+        "ci95": [
+          -0.161856,
+          -0.088134
+        ],
+        "difference": -0.124995,
+        "verdict": "worse"
+      },
+      "learned_router": {
+        "ci95": [
+          -0.019221,
+          0.013591
+        ],
+        "difference": -0.002815,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 118.5,
+      "ood_gate_then_confidence": {
+        "ci95": [
+          -0.205624,
+          -0.125298
+        ],
+        "difference": -0.165461,
+        "verdict": "worse"
+      },
+      "primary_model": "uncalibrated_boosting"
+    },
+    {
+      "condition": "in_distribution",
+      "confidence_capture": 0.400301,
+      "dataset": "synthetic_confirm_nonlinear",
+      "eligible": true,
+      "governance_composite": {
+        "ci95": [
+          -0.187773,
+          -0.129812
+        ],
+        "difference": -0.158793,
+        "verdict": "worse"
+      },
+      "learned_router": {
+        "ci95": [
+          -0.01372,
+          0.011555
+        ],
+        "difference": -0.001083,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 172.2,
+      "ood_gate_then_confidence": {
+        "ci95": [
+          -0.081866,
+          -0.056334
+        ],
+        "difference": -0.0691,
+        "verdict": "worse"
+      },
+      "primary_model": "calibrated_forest"
+    },
+    {
+      "condition": "covariate_shift",
+      "confidence_capture": 0.316393,
+      "dataset": "synthetic_confirm_nonlinear",
+      "eligible": true,
+      "governance_composite": {
+        "ci95": [
+          -0.091521,
+          -0.02263
+        ],
+        "difference": -0.057075,
+        "verdict": "worse"
+      },
+      "learned_router": {
+        "ci95": [
+          -0.015673,
+          0.013298
+        ],
+        "difference": -0.001187,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 589.1,
+      "ood_gate_then_confidence": {
+        "ci95": [
+          -0.082424,
+          -0.0307
+        ],
+        "difference": -0.056562,
+        "verdict": "worse"
+      },
+      "primary_model": "calibrated_forest"
+    },
+    {
+      "condition": "measurement_noise",
+      "confidence_capture": 0.322525,
+      "dataset": "synthetic_confirm_nonlinear",
+      "eligible": true,
+      "governance_composite": {
+        "ci95": [
+          -0.08636,
+          -0.047711
+        ],
+        "difference": -0.067036,
+        "verdict": "worse"
+      },
+      "learned_router": {
+        "ci95": [
+          -0.018635,
+          0.017961
+        ],
+        "difference": -0.000337,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 217.6,
+      "ood_gate_then_confidence": {
+        "ci95": [
+          -0.111128,
+          -0.064719
+        ],
+        "difference": -0.087923,
+        "verdict": "worse"
+      },
+      "primary_model": "calibrated_forest"
+    },
+    {
+      "condition": "in_distribution",
+      "confidence_capture": 0.300025,
+      "dataset": "synthetic_confirm_nonlinear",
+      "eligible": true,
+      "governance_composite": {
+        "ci95": [
+          -0.0277,
+          0.006846
+        ],
+        "difference": -0.010427,
+        "verdict": "no clear difference"
+      },
+      "learned_router": {
+        "ci95": [
+          -0.030316,
+          0.004872
+        ],
+        "difference": -0.012722,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 265.5,
+      "ood_gate_then_confidence": {
+        "ci95": [
+          -0.035866,
+          -0.005172
+        ],
+        "difference": -0.020519,
+        "verdict": "worse"
+      },
+      "primary_model": "logistic"
+    },
+    {
+      "condition": "covariate_shift",
+      "confidence_capture": 0.219447,
+      "dataset": "synthetic_confirm_nonlinear",
+      "eligible": true,
+      "governance_composite": {
+        "ci95": [
+          0.01483,
+          0.03212
+        ],
+        "difference": 0.023475,
+        "verdict": "better"
+      },
+      "learned_router": {
+        "ci95": [
+          0.001417,
+          0.014876
+        ],
+        "difference": 0.008147,
+        "verdict": "better"
+      },
+      "mean_test_errors": 878.9,
+      "ood_gate_then_confidence": {
+        "ci95": [
+          0.015533,
+          0.031036
+        ],
+        "difference": 0.023285,
+        "verdict": "better"
+      },
+      "primary_model": "logistic"
+    },
+    {
+      "condition": "measurement_noise",
+      "confidence_capture": 0.26603,
+      "dataset": "synthetic_confirm_nonlinear",
+      "eligible": true,
+      "governance_composite": {
+        "ci95": [
+          -0.012659,
+          0.025576
+        ],
+        "difference": 0.006459,
+        "verdict": "no clear difference"
+      },
+      "learned_router": {
+        "ci95": [
+          -0.011555,
+          0.033062
+        ],
+        "difference": 0.010753,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 284.0,
+      "ood_gate_then_confidence": {
+        "ci95": [
+          -0.059997,
+          -0.01221
+        ],
+        "difference": -0.036103,
+        "verdict": "worse"
+      },
+      "primary_model": "logistic"
+    },
+    {
+      "condition": "in_distribution",
+      "confidence_capture": 0.403191,
+      "dataset": "synthetic_confirm_nonlinear",
+      "eligible": true,
+      "governance_composite": {
+        "ci95": [
+          -0.171293,
+          -0.121285
+        ],
+        "difference": -0.146289,
+        "verdict": "worse"
+      },
+      "learned_router": {
+        "ci95": [
+          -0.014958,
+          0.007917
+        ],
+        "difference": -0.00352,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 185.3,
+      "ood_gate_then_confidence": {
+        "ci95": [
+          -0.089652,
+          -0.05004
+        ],
+        "difference": -0.069846,
+        "verdict": "worse"
+      },
+      "primary_model": "uncalibrated_boosting"
+    },
+    {
+      "condition": "covariate_shift",
+      "confidence_capture": 0.297052,
+      "dataset": "synthetic_confirm_nonlinear",
+      "eligible": true,
+      "governance_composite": {
+        "ci95": [
+          -0.071212,
+          -0.027883
+        ],
+        "difference": -0.049548,
+        "verdict": "worse"
+      },
+      "learned_router": {
+        "ci95": [
+          -0.017962,
+          -0.001386
+        ],
+        "difference": -0.009674,
+        "verdict": "worse"
+      },
+      "mean_test_errors": 621.3,
+      "ood_gate_then_confidence": {
+        "ci95": [
+          -0.071741,
+          -0.034783
+        ],
+        "difference": -0.053262,
+        "verdict": "worse"
+      },
+      "primary_model": "uncalibrated_boosting"
+    },
+    {
+      "condition": "measurement_noise",
+      "confidence_capture": 0.324805,
+      "dataset": "synthetic_confirm_nonlinear",
+      "eligible": true,
+      "governance_composite": {
+        "ci95": [
+          -0.09137,
+          -0.024736
+        ],
+        "difference": -0.058053,
+        "verdict": "worse"
+      },
+      "learned_router": {
+        "ci95": [
+          -0.007425,
+          0.015672
+        ],
+        "difference": 0.004124,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 233.9,
+      "ood_gate_then_confidence": {
+        "ci95": [
+          -0.103248,
+          -0.070058
+        ],
+        "difference": -0.086653,
+        "verdict": "worse"
+      },
+      "primary_model": "uncalibrated_boosting"
+    },
+    {
+      "condition": "in_distribution",
+      "confidence_capture": 0.977778,
+      "dataset": "digits_odd_vs_even",
+      "eligible": false,
+      "governance_composite": {
+        "ci95": [
+          -0.414135,
+          -0.200476
+        ],
+        "difference": -0.307306,
+        "verdict": "worse"
+      },
+      "learned_router": {
+        "ci95": [
+          -0.121673,
+          -0.001538
+        ],
+        "difference": -0.061606,
+        "verdict": "worse"
+      },
+      "mean_test_errors": 10.1,
+      "ood_gate_then_confidence": {
+        "ci95": [
+          -0.138159,
+          -0.006451
+        ],
+        "difference": -0.072305,
+        "verdict": "worse"
+      },
+      "primary_model": "calibrated_forest"
+    },
+    {
+      "condition": "covariate_shift",
+      "confidence_capture": 0.694664,
+      "dataset": "digits_odd_vs_even",
+      "eligible": true,
+      "governance_composite": {
+        "ci95": [
+          -0.0722,
+          0.031194
+        ],
+        "difference": -0.020503,
+        "verdict": "no clear difference"
+      },
+      "learned_router": {
+        "ci95": [
+          -0.08975,
+          -0.003452
+        ],
+        "difference": -0.046601,
+        "verdict": "worse"
+      },
+      "mean_test_errors": 134.9,
+      "ood_gate_then_confidence": {
+        "ci95": [
+          -0.255544,
+          -0.0879
+        ],
+        "difference": -0.171722,
+        "verdict": "worse"
+      },
+      "primary_model": "calibrated_forest"
+    },
+    {
+      "condition": "measurement_noise",
+      "confidence_capture": 0.80941,
+      "dataset": "digits_odd_vs_even",
+      "eligible": true,
+      "governance_composite": {
+        "ci95": [
+          -0.433007,
+          -0.277313
+        ],
+        "difference": -0.35516,
+        "verdict": "worse"
+      },
+      "learned_router": {
+        "ci95": [
+          -0.207917,
+          -0.050647
+        ],
+        "difference": -0.129282,
+        "verdict": "worse"
+      },
+      "mean_test_errors": 23.4,
+      "ood_gate_then_confidence": {
+        "ci95": [
+          -0.295692,
+          -0.146158
+        ],
+        "difference": -0.220925,
+        "verdict": "worse"
+      },
+      "primary_model": "calibrated_forest"
+    },
+    {
+      "condition": "in_distribution",
+      "confidence_capture": 0.703015,
+      "dataset": "digits_odd_vs_even",
+      "eligible": true,
+      "governance_composite": {
+        "ci95": [
+          -0.031574,
+          0.128977
+        ],
+        "difference": 0.048702,
+        "verdict": "no clear difference"
+      },
+      "learned_router": {
+        "ci95": [
+          0.188616,
+          0.285362
+        ],
+        "difference": 0.236989,
+        "verdict": "better"
+      },
+      "mean_test_errors": 29.5,
+      "ood_gate_then_confidence": {
+        "ci95": [
+          -0.135182,
+          -0.024924
+        ],
+        "difference": -0.080053,
+        "verdict": "worse"
+      },
+      "primary_model": "logistic"
+    },
+    {
+      "condition": "covariate_shift",
+      "confidence_capture": 0.433585,
+      "dataset": "digits_odd_vs_even",
+      "eligible": true,
+      "governance_composite": {
+        "ci95": [
+          0.121423,
+          0.193719
+        ],
+        "difference": 0.157571,
+        "verdict": "better"
+      },
+      "learned_router": {
+        "ci95": [
+          0.090359,
+          0.160248
+        ],
+        "difference": 0.125304,
+        "verdict": "better"
+      },
+      "mean_test_errors": 177.6,
+      "ood_gate_then_confidence": {
+        "ci95": [
+          0.013661,
+          0.076106
+        ],
+        "difference": 0.044883,
+        "verdict": "better"
+      },
+      "primary_model": "logistic"
+    },
+    {
+      "condition": "measurement_noise",
+      "confidence_capture": 0.584463,
+      "dataset": "digits_odd_vs_even",
+      "eligible": true,
+      "governance_composite": {
+        "ci95": [
+          -0.030616,
+          0.070849
+        ],
+        "difference": 0.020116,
+        "verdict": "no clear difference"
+      },
+      "learned_router": {
+        "ci95": [
+          0.151613,
+          0.231259
+        ],
+        "difference": 0.191436,
+        "verdict": "better"
+      },
+      "mean_test_errors": 49.9,
+      "ood_gate_then_confidence": {
+        "ci95": [
+          -0.221847,
+          -0.122932
+        ],
+        "difference": -0.172389,
+        "verdict": "worse"
+      },
+      "primary_model": "logistic"
+    },
+    {
+      "condition": "in_distribution",
+      "confidence_capture": 1.0,
+      "dataset": "digits_odd_vs_even",
+      "eligible": false,
+      "governance_composite": {
+        "ci95": [
+          -0.421367,
+          -0.192918
+        ],
+        "difference": -0.307143,
+        "verdict": "worse"
+      },
+      "learned_router": {
+        "ci95": [
+          -0.040777,
+          0.015777
+        ],
+        "difference": -0.0125,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 6.2,
+      "ood_gate_then_confidence": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "difference": 0.0,
+        "verdict": "no clear difference"
+      },
+      "primary_model": "uncalibrated_boosting"
+    },
+    {
+      "condition": "covariate_shift",
+      "confidence_capture": 0.793332,
+      "dataset": "digits_odd_vs_even",
+      "eligible": true,
+      "governance_composite": {
+        "ci95": [
+          -0.134904,
+          -0.027486
+        ],
+        "difference": -0.081195,
+        "verdict": "worse"
+      },
+      "learned_router": {
+        "ci95": [
+          -0.163544,
+          -0.050483
+        ],
+        "difference": -0.107014,
+        "verdict": "worse"
+      },
+      "mean_test_errors": 103.2,
+      "ood_gate_then_confidence": {
+        "ci95": [
+          -0.308265,
+          -0.14677
+        ],
+        "difference": -0.227518,
+        "verdict": "worse"
+      },
+      "primary_model": "uncalibrated_boosting"
+    },
+    {
+      "condition": "measurement_noise",
+      "confidence_capture": 0.849509,
+      "dataset": "digits_odd_vs_even",
+      "eligible": true,
+      "governance_composite": {
+        "ci95": [
+          -0.43221,
+          -0.265838
+        ],
+        "difference": -0.349024,
+        "verdict": "worse"
+      },
+      "learned_router": {
+        "ci95": [
+          -0.160528,
+          0.021346
+        ],
+        "difference": -0.069591,
+        "verdict": "no clear difference"
+      },
+      "mean_test_errors": 21.9,
+      "ood_gate_then_confidence": {
+        "ci95": [
+          -0.247704,
+          -0.128325
+        ],
+        "difference": -0.188014,
+        "verdict": "worse"
+      },
+      "primary_model": "uncalibrated_boosting"
+    }
+  ],
+  "decisions": {
+    "H1": {
+      "confirmed": false,
+      "counts": {
+        "better": 2,
+        "no clear difference": 8,
+        "worse": 15
+      }
+    },
+    "H2": {
+      "confirmed": false,
+      "counts": {
+        "better": 2,
+        "no clear difference": 0,
+        "worse": 23
+      }
+    },
+    "H3": {
+      "confirmed": false,
+      "counts": {
+        "better": 7,
+        "no clear difference": 14,
+        "worse": 4
+      }
+    },
+    "H4": {
+      "confirmed": false,
+      "counts_by_model": {
+        "calibrated_forest": {
+          "better": 0,
+          "no clear difference": 1,
+          "worse": 7
+        },
+        "logistic": {
+          "better": 2,
+          "no clear difference": 7,
+          "worse": 0
+        },
+        "uncalibrated_boosting": {
+          "better": 0,
+          "no clear difference": 0,
+          "worse": 8
+        }
+      }
+    }
+  },
+  "dependency_versions": {
+    "numpy": "2.5.3",
+    "scikit-learn": "1.9.1"
+  },
+  "deviations": [],
+  "hypotheses": {
+    "H1": "The equal-weight composite routes fewer errors than confidence",
+    "H2": "The OOD-first gate routes fewer errors than confidence",
+    "H3": "The learned router is not clearly better than confidence",
+    "H4": "H1 holds for every primary model, not just the forest"
+  },
+  "min_errors_per_repeat": 20,
+  "post_run_interpretation": [
+    "No hypothesis met its preregistered rule, so none of the v0.5.1 exploratory findings is confirmed as stated. The failures are informative rather than noisy. They divide cleanly by the primary model.",
+    "With the calibrated random forest and gradient boosting, confidence remained the best router. The equal-weight composite was clearly worse in 15 of 16 eligible cells and the OOD-first gate in all 16. The learned router never clearly beat confidence. This replicates the v0.5.x pattern on unseen data for strong models.",
+    "With logistic regression, which is misspecified on the nonlinear and digits tasks, the picture reverses. The learned router was clearly better than confidence in 7 of 9 eligible cells, by up to 24 percentage points, and the composite was never clearly worse. When the primary model fits the data poorly, its confidence is a weaker error signal, and disagreement with more flexible models carries error information that confidence misses.",
+    "The revised claim is therefore conditional: blending reliability signals adds little for well-fitting models but can add substantial value for constrained or misspecified ones. This matters for governance, because regulated settings often prefer simple, interpretable models such as logistic regression, which is exactly where the extra signals helped. This interpretation was formed after seeing the results and needs its own preregistered test, for example by varying model capacity systematically.",
+    "The OOD-first gate was clearly worse in 23 of 25 eligible cells across all models. The finding that individual OOD flags should not consume the review budget is the most robust result here, even though H2's strict 'better in none' rule was missed by two logistic covariate-shift cells."
+  ],
+  "preregistration": "docs/preregistration_confirmation.md",
+  "primary_budget": 0.2,
+  "python_version": "3.13.18",
+  "repeats": 10,
+  "schema_version": "1.0",
+  "seeds": [
+    542,
+    543,
+    544,
+    545,
+    546,
+    547,
+    548,
+    549,
+    550,
+    551
+  ]
+}

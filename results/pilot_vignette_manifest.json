@@ -31,6 +31,12 @@
       "title"
     ]
   },
+  "contract_fields_hidden_during_decision": [
+    "required_action"
+  ],
+  "protocol_amendments": [
+    "2026-12-14: required_action withheld from the contract arm during the decision task because it restates the scoring key."
+  ],
   "locked_threshold": 0.2,
   "source_sha256": "73b51ccaf02a2b7909ee7ea06b9ff90db0edf898bf6e45c9bca5747d29c5ab61",
   "publication_boundary": "No participant data have been collected and no effectiveness claim is supported."

@@ -260,6 +260,36 @@ def build_report(payload: dict[str, object]) -> str:
             f"{cell['mean_test_errors']:.0f} | {'yes' if cell['eligible'] else 'no'} | "
             f"{cell['confidence_capture']:.3f} | " + " | ".join(parts) + " |"
         )
+    lines.extend(
+        [
+            "",
+            "## Descriptive summary by primary model (eligible cells)",
+            "",
+            "Counts of worse / no clear difference / better versus confidence. "
+            "This breakdown is descriptive and was not a preregistered test "
+            "except for the composite (H4).",
+            "",
+            "| Primary model | Composite | OOD gate | Learned router |",
+            "|---|---|---|---|",
+        ]
+    )
+    eligible = [c for c in payload["cells"] if c["eligible"]]
+    for model in sorted({c["primary_model"] for c in eligible}):
+        cells = [c for c in eligible if c["primary_model"] == model]
+        parts = []
+        for name in CHALLENGERS:
+            counts = _counts(cells, name)
+            parts.append(
+                f"{counts['worse']} / {counts['no clear difference']} / "
+                f"{counts['better']}"
+            )
+        lines.append(f"| {model} | " + " | ".join(parts) + " |")
+    interpretation = payload.get("post_run_interpretation")
+    if interpretation:
+        lines.extend(
+            ["", "## Interpretation (written after the run)", ""]
+            + [f"{paragraph}\n" for paragraph in interpretation]
+        )
     deviations = payload.get("deviations") or ["None."]
     lines.extend(
         ["", "## Deviations from the preregistration", ""]

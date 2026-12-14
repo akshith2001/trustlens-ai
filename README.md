@@ -7,7 +7,7 @@
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22664688.svg)](https://doi.org/10.5281/zenodo.22664688)
 
-Version 0.5.1 · Python 3.11+
+Version 0.6.0 · Python 3.11+
 
 **Live research dashboard:**
 [trustlens-governance-ai.streamlit.app](https://trustlens-governance-ai.streamlit.app/)
@@ -41,12 +41,13 @@ will evaluate computer-vision anomaly detection.
 
 | Evidence | Published result |
 |---|---|
-| Research-question test | Blended uncertainty + OOD + disagreement routing caught **fewer** errors than confidence alone in 6 of 9 cells and was never better; a learned router only matched confidence, and an OOD-first gate was worse in 7 of 9 |
+| Research-question test | Blending uncertainty, OOD and disagreement caught **fewer** errors than confidence alone in 6 of 9 cells. A preregistered confirmation on unseen data showed the answer depends on the model: confidence is enough for strong models, but a learned router beat it in 7 of 9 cells for logistic regression |
+| Most robust finding | An OOD-first review gate caught clearly fewer errors than confidence in 23 of 25 confirmation cells |
 | Independent credit-domain validation | 9,871 FICO HELOC records; approximately 0.73 balanced accuracy and 0.80 ROC AUC |
 | Locked historical holdout | 0.833 higher-risk recall; weighted error cost reduced from 300 to 123, with 73 false positives |
-| Verification | 96 automated tests; at least 90% statement coverage enforced in CI; Tests, CodeQL and container CI |
+| Verification | 115 automated tests; at least 90% statement coverage enforced in CI; Tests, CodeQL and container CI |
 | Governance | Authenticated API, governed thresholds, drift/OOD screening, human-review rules and chained audit records |
-| Human factors | 15 synthetic vignettes and a preregistered three-arm pilot design; study prepared, not yet run |
+| Human factors | 15 synthetic vignettes, a three-arm pilot design with an answer-leak fix, an offline survey and an aggregate-only analysis tool; no participants yet |
 | Reproducibility | Versioned benchmark artifacts, dataset checksums, model registry, experiment ledger, SBOM and citation metadata |
 | Intended use | Educational research only; not for real lending or other high-stakes decisions |
 
@@ -113,13 +114,35 @@ way:
 - **Regenerated synthetic populations** give the same conclusions with wider,
   more honest intervals.
 
-The design implication is that calibrated confidence should decide how the
-review budget is spent. Individual OOD flags need a separate justification and
-separate review capacity. The locked governance rules are left unchanged
-until new development evidence supports a change, and this finding is recorded
-for the next locked release. Each limitation and how it was handled is listed in
+### Preregistered confirmation (v0.6.0)
+
+Exploratory findings need testing on data that did not shape them. The
+[preregistration](docs/preregistration_confirmation.md) fixed four hypotheses,
+three unseen datasets, three primary models and the decision rules. It was
+committed to git *before* the run. Under those rules **no hypothesis was
+confirmed as stated**, and the reason is informative:
+
+| Primary model | Composite vs confidence | OOD gate vs confidence | Learned router vs confidence |
+|---|---|---|---|
+| Calibrated random forest | worse in 7 of 8 | worse in 8 of 8 | never better |
+| Gradient boosting | worse in 8 of 8 | worse in 8 of 8 | never better |
+| Logistic regression | never worse | worse in 7 of 9 | **better in 7 of 9** (up to +24 points) |
+
+Confidence is the best routing signal when the model fits the data well. When
+the model is constrained or misspecified, its confidence is a weaker error
+signal and disagreement with more flexible models adds real information. That
+matters for governance, because regulated settings often prefer simple,
+interpretable models. The conditional claim was formed after the run and is
+labelled as such; it needs its own preregistered test. The OOD-gate result is
+the most robust finding: individual OOD flags should not consume the review
+budget. See
+[`reports/Confirmation_Study_Report.md`](reports/Confirmation_Study_Report.md)
+and reproduce with `trustlens-confirmation-study`.
+
+The locked governance rules are unchanged until new development evidence
+supports a change. Each limitation of the original experiment and how it was
+handled is listed in
 [`reports/Routing_Experiment_Report.md`](reports/Routing_Experiment_Report.md).
-Reproduce with `trustlens-routing-experiment`.
 
 ## Research contribution
 
@@ -274,6 +297,21 @@ and [`CITATION.cff`](CITATION.cff) for citation metadata. Release changes are
 recorded in [`CHANGELOG.md`](CHANGELOG.md). TrustLens AI is available under the
 [`Apache License 2.0`](LICENSE).
 
+## Known limitations
+
+| Limitation | Status |
+|---|---|
+| Routing evidence on real credit data | Runs in CI on South German Credit and is uploaded as a build artifact |
+| Exploratory findings unconfirmed | Tested in a preregistered study. The OOD-gate finding replicated; the model-dependent claim needs its own test |
+| One primary model | Three model families now tested |
+| Human factors untested | Answer leak in the contract arm fixed before data collection. Offline survey and aggregate-only analysis are ready; participants still needed |
+| Reviewer behaviour simulated | Sensitivity analysis only, until the pilot runs |
+| Old, small credit dataset (1973–75, 200-record holdout) | Open. Needs contemporary data under a licence that allows research use |
+| No dated (temporal) validation | Open. Same dependency |
+| Protected-group fairness | Open. The source data cannot support it; subgroup checks are diagnostics only |
+| Monitoring has no live traffic | Open. Infrastructure is tested but not deployed |
+| No peer review | Open. Preprints on Zenodo |
+
 ## Safety and scope
 
 This project is an educational research prototype. It must not be used to make
@@ -293,8 +331,11 @@ real lending, employment, legal, medical, or security decisions.
   regenerated-population checks.
 - In CI: the routing experiment on South German Credit (uploaded as a build
   artifact).
-- Next: a separate review capacity for OOD flags in the next locked release,
-  confirmation of the exploratory findings on unseen data, prospective contemporary credit validation, external telemetry/alert
+- Completed: preregistered confirmation on unseen data and three model
+  families; pilot answer-leak fix, offline survey and aggregate-only analysis.
+- Next: run the usability pilot, preregister a model-capacity test of the
+  conditional routing claim, a separate review capacity for OOD flags in the
+  next locked release, prospective contemporary credit validation, external telemetry/alert
   delivery, managed identity/secrets, an independently reviewed human-factors
   pilot and computer-vision anomaly detection.
 

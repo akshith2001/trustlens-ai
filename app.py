@@ -143,9 +143,10 @@ with routing:
     st.info(
         "Not supported. Blending OOD and model-disagreement scores with the "
         "threshold margin caught fewer errors than confidence alone in most "
-        "settings. A learned combination only matched confidence, and an "
-        "OOD-first gate caught fewer errors. Calibrated confidence should decide "
-        "how the review budget is spent."
+        "settings. A preregistered confirmation showed it depends on the model: "
+        "confidence is enough for strong models, but a learned router beat it "
+        "for logistic regression. An OOD-first gate caught fewer errors in 23 "
+        "of 25 confirmation cells."
     )
     st.image(
         str(ROOT / "figures" / "routing_error_capture.png"),

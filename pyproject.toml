@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "trustlens-ai"
-version = "0.5.1"
+version = "0.6.0"
 description = "Human-governed reliability and explainability auditing for AI systems"
 readme = "README.md"
 license = "Apache-2.0"
@@ -38,6 +38,8 @@ trustlens-external-validation = "trustlens.external_validation:main"
 trustlens-pilot-materials = "trustlens.human_factors:main"
 trustlens-routing-experiment = "trustlens.routing_experiment:main"
 trustlens-confirmation-study = "trustlens.confirmation_study:main"
+trustlens-pilot-survey = "trustlens.pilot_toolkit:survey_main"
+trustlens-pilot-analysis = "trustlens.pilot_toolkit:analysis_main"
 
 [project.optional-dependencies]
 dev = [

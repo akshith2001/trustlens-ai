@@ -30,6 +30,9 @@ def test_arm_rendering_only_adds_declared_evidence() -> None:
     assert "evidence_contract" not in explain
     assert "evidence_contract" in contract
     assert "expected_action" not in contract
+    assert "required_action" not in contract["evidence_contract"]
+    revealed = render_vignette(vignette, "contract", reveal_directive=True)
+    assert "required_action" in revealed["evidence_contract"]
 
 
 def test_scoring_records_critical_continue_error() -> None:

@@ -70,6 +70,14 @@ the review budget is spent. Whether individual OOD flags earn a place, and
 under what separate capacity, is now an open question for the next study phase.
 See [`Routing_Experiment_Report.md`](../reports/Routing_Experiment_Report.md).
 
+A preregistered confirmation on unseen data
+([`Confirmation_Study_Report.md`](../reports/Confirmation_Study_Report.md)) found
+that the answer depends on the primary model. Confidence suffices for flexible
+models, but a learned router beat it in 7 of 9 cells for logistic regression.
+A new research question follows: **does the value of extra reliability signals
+grow as model capacity or fit falls?** This is directly relevant to regulated
+settings that favour simple, interpretable models.
+
 ## Proposed study
 
 1. Freeze the pipeline, feature schema, threshold, split and report template.
