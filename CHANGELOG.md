@@ -24,7 +24,30 @@ All notable research-software changes are documented here.
 - The blended governance composite captured clearly fewer errors than
   confidence-only review in 6 of 9 cells and was never clearly better. The
   hypothesis that blending reliability signals improves error routing is not
-  supported. Drift/OOD remain separate gates rather than routing scores.
+  supported.
+
+## 0.5.1 - 2026-12-14
+
+### Added
+
+- Exploratory routers, labelled as added after the primary result: a
+  learned router fitted on the calibration split, and an OOD-first gate that
+  mirrors the governance rule order.
+- Imperfect-reviewer sensitivity analysis (detection and false-overturn rates).
+- Repeat-level 95% intervals for every comparison, and a regenerated-population
+  check that redraws each synthetic dataset per repeat.
+- CI job that runs the routing experiment on South German Credit and uploads
+  the result as a build artifact; `--credit-cache` for a local archive.
+- Report section listing each limitation, its status and what was done.
+
+### Findings
+
+- The learned router matched confidence-only review but was never clearly
+  better. The OOD-first gate captured clearly fewer errors in 7 of 9 cells.
+- This corrects the 0.5.0 interpretation that the results supported the gate
+  structure. Individual OOD flags are not justified as an error-finding
+  mechanism and need separate evidence and review capacity. The locked rules are
+  unchanged pending new development evidence.
 
 ### Fixed
 

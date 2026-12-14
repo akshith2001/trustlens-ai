@@ -63,12 +63,12 @@ Research question 3 now has retrospective evidence. In the v0.5.0 routing
 experiment (three datasets, three conditions, ten repeats, paired bootstrap
 intervals), blending OOD and model-disagreement scores with the threshold margin
 captured fewer errors than confidence alone in 6 of 9 cells and was never
-clearly better. Drift and OOD signals are therefore treated as system-level
-gates, not as replacements for calibrated confidence in ranking records for
-review. See [`Routing_Experiment_Report.md`](../reports/Routing_Experiment_Report.md).
-An open follow-up question is whether a combination *learned* on a separate
-validation split, or OOD used only as an override gate, adds value under strong
-shift.
+clearly better. Exploratory follow-ups found that a router learned on a
+calibration split only matched confidence, and that an OOD-first gate caught
+fewer errors in 7 of 9 cells. Calibrated confidence should therefore decide how
+the review budget is spent. Whether individual OOD flags earn a place, and
+under what separate capacity, is now an open question for the next study phase.
+See [`Routing_Experiment_Report.md`](../reports/Routing_Experiment_Report.md).
 
 ## Proposed study
 

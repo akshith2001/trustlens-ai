@@ -63,6 +63,25 @@ jobs:
           --output routing-smoke-test.json
           --report routing-smoke-test.md
 
+      - name: Run routing experiment on South German Credit
+        if: matrix.python-version == '3.13'
+        run: >-
+          trustlens-routing-experiment --include-credit --skip-population-check
+          --repeats 10 --resamples 1000
+          --output routing-credit.json
+          --report routing-credit.md
+          --figure routing-credit.png
+
+      - name: Upload credit routing evidence
+        if: matrix.python-version == '3.13'
+        uses: actions/upload-artifact@v7
+        with:
+          name: routing-experiment-south-german-credit
+          path: |
+            routing-credit.json
+            routing-credit.md
+            routing-credit.png
+
       - name: Verify locked evidence is unchanged
         run: >-
           git diff --exit-code -- results/final_test_metrics.json

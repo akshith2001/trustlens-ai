@@ -7,7 +7,7 @@
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22664688.svg)](https://doi.org/10.5281/zenodo.22664688)
 
-Version 0.5.0 · Python 3.11+
+Version 0.5.1 · Python 3.11+
 
 **Live research dashboard:**
 [trustlens-governance-ai.streamlit.app](https://trustlens-governance-ai.streamlit.app/)
@@ -41,10 +41,10 @@ will evaluate computer-vision anomaly detection.
 
 | Evidence | Published result |
 |---|---|
-| Research-question test | Blended uncertainty + OOD + disagreement routing caught **fewer** errors than confidence alone in 6 of 9 cells and was never better; confidence ranking with separate drift/OOD gates is kept |
+| Research-question test | Blended uncertainty + OOD + disagreement routing caught **fewer** errors than confidence alone in 6 of 9 cells and was never better; a learned router only matched confidence, and an OOD-first gate was worse in 7 of 9 |
 | Independent credit-domain validation | 9,871 FICO HELOC records; approximately 0.73 balanced accuracy and 0.80 ROC AUC |
 | Locked historical holdout | 0.833 higher-risk recall; weighted error cost reduced from 300 to 123, with 73 false positives |
-| Verification | 91 automated tests; at least 90% statement coverage enforced in CI; Tests, CodeQL and container CI |
+| Verification | 96 automated tests; at least 90% statement coverage enforced in CI; Tests, CodeQL and container CI |
 | Governance | Authenticated API, governed thresholds, drift/OOD screening, human-review rules and chained audit records |
 | Human factors | 15 synthetic vignettes and a preregistered three-arm pilot design; study prepared, not yet run |
 | Reproducibility | Versioned benchmark artifacts, dataset checksums, model registry, experiment ledger, SBOM and citation metadata |
@@ -97,13 +97,29 @@ budget versus 50% for confidence on the credit-like synthetic task. The
 gap narrows under covariate shift, where unusual records start to be the ones
 the model gets wrong.
 
-The interpretation shapes the architecture. Out-of-distribution and drift
-scores measure how *unusual* inputs are, not how likely a single prediction is
-to be *wrong*. TrustLens therefore keeps calibrated confidence for ranking
-individual records and uses drift/OOD as separate system-level gates, which is
-the rule structure in `trustlens.governance`. Reproduce with
-`trustlens-routing-experiment`. The full tables and limitations are in
+Out-of-distribution and disagreement scores measure how *unusual* inputs are,
+not how likely a single prediction is to be *wrong*. Follow-up analyses, labelled
+exploratory because they were added after the primary result, point the same
+way:
+
+- **A learned router**, fitted on a calibration split to predict errors from all
+  three signals, matched confidence but was never clearly better. Confidence
+  already carries the usable error information.
+- **An OOD-first gate**, mirroring the current rule order in
+  `trustlens.governance`, caught clearly fewer errors in 7 of 9 cells. It spends
+  review capacity on unusual records that the model usually gets right.
+- **Imperfect reviewers**, who miss errors or overturn correct outputs, reduce
+  the benefit of review but cannot change which router is best.
+- **Regenerated synthetic populations** give the same conclusions with wider,
+  more honest intervals.
+
+The design implication is that calibrated confidence should decide how the
+review budget is spent. Individual OOD flags need a separate justification and
+separate review capacity. The locked governance rules are left unchanged
+until new development evidence supports a change, and this finding is recorded
+for the next locked release. Each limitation and how it was handled is listed in
 [`reports/Routing_Experiment_Report.md`](reports/Routing_Experiment_Report.md).
+Reproduce with `trustlens-routing-experiment`.
 
 ## Research contribution
 
@@ -272,11 +288,13 @@ real lending, employment, legal, medical, or security decisions.
 - Completed: authenticated governance API, checksum-backed model registry,
   append-only experiment ledger, aggregate monitoring and alert evaluation.
 - Completed: a direct test of the headline research question (governance
-  routing vs confidence-only review), with a negative result that informs the
-  gate-based design.
-- Next: run the routing experiment on South German Credit in CI
-  (`--include-credit`), learned signal combination on a separate validation
-  split, prospective contemporary credit validation, external telemetry/alert
+  routing vs confidence-only review), with a negative result, learned-router
+  and OOD-gate follow-ups, imperfect-reviewer sensitivity and
+  regenerated-population checks.
+- In CI: the routing experiment on South German Credit (uploaded as a build
+  artifact).
+- Next: a separate review capacity for OOD flags in the next locked release,
+  confirmation of the exploratory findings on unseen data, prospective contemporary credit validation, external telemetry/alert
   delivery, managed identity/secrets, an independently reviewed human-factors
   pilot and computer-vision anomaly detection.
 

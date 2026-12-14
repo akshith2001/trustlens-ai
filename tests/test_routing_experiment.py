@@ -21,11 +21,16 @@ from trustlens.routing_experiment import (
 )
 
 
-def _small_dataset() -> RoutingDataset:
+class _Dataset(RoutingDataset):
+    def features_target(self):
+        return self.features, self.target
+
+
+def _small_dataset() -> _Dataset:
     features, target = make_classification(
         n_samples=400, n_features=6, n_informative=3, flip_y=0.1, random_state=0
     )
-    return RoutingDataset(
+    return _Dataset(
         name="tiny", features=features, target=target, threshold=0.5, description="t"
     )
 
@@ -68,7 +73,7 @@ def test_unknown_condition_is_rejected() -> None:
 
 def test_repeat_produces_every_score_and_oracle_is_perfect() -> None:
     outcome = run_repeat(_small_dataset(), "in_distribution", 3)
-    assert set(outcome.scores) == set(ROUTING_SCORES)
+    assert set(outcome.scores) == set(ROUTING_SCORES) | set(routing.EXPLORATORY_SCORES)
     assert all(len(v) == len(outcome.errors) for v in outcome.scores.values())
     budget = outcome.errors.mean()
     assert error_capture(outcome.errors, outcome.scores["oracle"], budget) == 1.0
@@ -76,9 +81,14 @@ def test_repeat_produces_every_score_and_oracle_is_perfect() -> None:
 
 def test_experiment_payload_report_and_figure(tmp_path) -> None:
     payload = run_routing_experiment(
-        repeats=2, resamples=10, datasets=[_small_dataset()]
+        repeats=2, resamples=10, datasets=[_small_dataset()], population_check=False
     )
-    assert payload["schema_version"] == "1.0"
+    assert payload["schema_version"] == "1.1"
+    first = payload["results"][0]
+    assert set(first["exploratory_vs_confidence_only"]) == set(
+        routing.EXPLORATORY_SCORES
+    )
+    assert len(first["imperfect_reviewer"]) == len(routing.REVIEWER_SCENARIOS)
     assert len(payload["results"]) == len(CONDITIONS)
     comparisons = payload["results"][0]["comparisons_vs_confidence_only"]
     assert set(comparisons) == {
@@ -96,7 +106,8 @@ def test_experiment_payload_report_and_figure(tmp_path) -> None:
     write_outputs(payload, output, report, figure)
     assert json.loads(output.read_text())["repeats"] == 2
     text = report.read_text()
-    assert "Limitations" in text and "confidence-only" in text
+    assert "Limitations and how they were addressed" in text
+    assert "Exploratory analyses" in text and "imperfect reviewers" in text
     assert figure.stat().st_size > 0
     assert "dataset-condition cells" in build_report(payload)
 
@@ -140,7 +151,7 @@ def test_credit_dataset_uses_governed_threshold(monkeypatch) -> None:
     )
     target = pd.Series([0, 1, 0, 1])
     monkeypatch.setattr(
-        data, "load_credit_dataset", lambda: CreditDataset(features, target)
+        data, "load_credit_dataset", lambda _=None: CreditDataset(features, target)
     )
     dataset = routing.credit_routing_dataset()
     assert dataset.threshold == 0.20
@@ -153,7 +164,7 @@ def test_cli(tmp_path, monkeypatch) -> None:
         routing,
         "run_routing_experiment",
         lambda **_: run_routing_experiment(
-            repeats=2, resamples=10, datasets=[_small_dataset()]
+            repeats=2, resamples=10, datasets=[_small_dataset()], population_check=False
         ),
     )
     monkeypatch.setattr(
@@ -163,3 +174,67 @@ def test_cli(tmp_path, monkeypatch) -> None:
     )
     routing.main()
     assert output.exists() and report.exists()
+
+
+def test_residual_error_rate_after_review() -> None:
+    errors = np.array([True, True, False, False, False])
+    score = np.array([0.9, 0.1, 0.8, 0.2, 0.3])
+    rate = routing.residual_error_rate_after_review
+    assert rate(errors, score, 0.4, 1.0, 0.0) == pytest.approx(1 / 5)
+    assert rate(errors, score, 0.4, 0.5, 0.0) == pytest.approx(1.5 / 5)
+    assert rate(errors, score, 0.4, 1.0, 1.0) == pytest.approx(2 / 5)
+
+
+def test_repeat_interval() -> None:
+    low, high = routing._repeat_interval([0.1, 0.2, 0.3])
+    assert low < 0.2 < high
+    assert all(np.isnan(v) for v in routing._repeat_interval([0.1]))
+    assert routing._fmt_interval([float("nan"), 1.0]) == "n/a"
+    assert routing._fmt_interval([-0.1, 0.2]) == "[-0.100, +0.200]"
+
+
+def test_learned_router_falls_back_with_few_errors() -> None:
+    reference = {name: np.arange(10.0) for name in ("margin", "ood", "disagreement")}
+    fallback = np.linspace(0, 1, 4)
+    test = {name: np.full(4, 0.5) for name in reference}
+    errors = np.zeros(10, dtype=bool)
+    errors[:2] = True
+    result = routing._learned_router(reference, errors, test, fallback=fallback)
+    assert result is fallback
+    errors[:6] = True
+    learned = routing._learned_router(reference, errors, test, fallback=fallback)
+    assert learned.shape == (4,) and learned is not fallback
+
+
+def test_population_check_regenerates_data(monkeypatch) -> None:
+    monkeypatch.setattr(
+        routing,
+        "offline_datasets",
+        lambda random_state=0: [
+            RoutingDataset(
+                "synthetic_tiny",
+                *make_classification(
+                    n_samples=300, n_features=5, flip_y=0.1, random_state=random_state
+                ),
+                0.5,
+                "t",
+            )
+        ],
+    )
+    rows = routing.regenerated_population_check(2)
+    assert len(rows) == len(CONDITIONS)
+    assert "repeat_ci95" in rows[0]["governance_composite"]
+
+
+def test_report_marks_credit_addressed_when_included() -> None:
+    payload = run_routing_experiment(
+        repeats=2,
+        resamples=10,
+        datasets=[
+            RoutingDataset(
+                "south_german_credit", *_small_dataset().features_target(), 0.2, "c"
+            )
+        ],
+        population_check=False,
+    )
+    assert "South German Credit is included in this run" in build_report(payload)

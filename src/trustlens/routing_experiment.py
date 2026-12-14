@@ -53,7 +53,7 @@ from sklearn.preprocessing import StandardScaler
 
 from trustlens.baseline import RANDOM_STATE
 
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "1.1"
 DEFAULT_OUTPUT = Path("results/routing_experiment.json")
 DEFAULT_REPORT = Path("reports/Routing_Experiment_Report.md")
 DEFAULT_FIGURE = Path("figures/routing_error_capture.png")
@@ -80,6 +80,12 @@ SIGNAL_WEIGHTS = {
     "margin_plus_disagreement": {"margin": 0.5, "disagreement": 0.5},
     "governance_composite": {"margin": 1 / 3, "ood": 1 / 3, "disagreement": 1 / 3},
 }
+# Exploratory routers, added after the primary result was known. They are
+# reported separately and never change the primary tables or verdicts.
+EXPLORATORY_SCORES = ("learned_router", "ood_gate_then_confidence")
+OOD_GATE_PERCENTILE = 0.95  # matches the 5% contamination used in trustlens.ood
+# (reviewer detection rate, rate at which reviewers overturn correct outputs)
+REVIEWER_SCENARIOS = ((1.0, 0.0), (0.8, 0.0), (0.6, 0.0), (0.8, 0.1), (0.6, 0.1))
 NOISE_SCALE = 0.5
 SHIFT_QUANTILE = 0.75
 
@@ -157,11 +163,12 @@ def offline_datasets(random_state: int = RANDOM_STATE) -> list[RoutingDataset]:
     ]
 
 
-def credit_routing_dataset() -> RoutingDataset:
+def credit_routing_dataset(cache_path: Path | None = None) -> RoutingDataset:
     """Load South German Credit with the governed threshold and exclusions.
 
-    Requires network access on first use; the archive checksum is verified by
-    :func:`trustlens.data.load_credit_dataset`.
+    Requires network access on first use unless ``cache_path`` points to the
+    downloaded UCI archive; the archive checksum is verified by
+    :func:`trustlens.data.load_credit_dataset` either way.
     """
 
     import pandas as pd
@@ -170,7 +177,7 @@ def credit_routing_dataset() -> RoutingDataset:
     from trustlens.features import CATEGORICAL_FEATURES, GOVERNED_EXCLUDED_FEATURES
     from trustlens.governance import GOVERNED_DECISION_THRESHOLD
 
-    dataset = load_credit_dataset()
+    dataset = load_credit_dataset(cache_path)
     features = dataset.features.drop(columns=sorted(GOVERNED_EXCLUDED_FEATURES))
     categorical = [
         column for column in CATEGORICAL_FEATURES if column in features.columns
@@ -287,13 +294,37 @@ def _signals(
     }
 
 
+def _learned_router(
+    reference: dict[str, np.ndarray],
+    calibration_errors: np.ndarray,
+    test_percentiles: dict[str, np.ndarray],
+    *,
+    fallback: np.ndarray,
+) -> np.ndarray:
+    """Fit an error predictor on the calibration split only (exploratory).
+
+    The router never sees test labels. If the calibration split has fewer than
+    five errors or no correct predictions, it falls back to confidence ranking.
+    """
+
+    signals = ("margin", "ood", "disagreement")
+    if calibration_errors.sum() < 5 or calibration_errors.all():
+        return fallback
+    design = np.column_stack(
+        [_percentile(reference[name], reference[name]) for name in signals]
+    )
+    router = LogisticRegression(max_iter=1_000).fit(design, calibration_errors)
+    test_design = np.column_stack([test_percentiles[name] for name in signals])
+    return router.predict_proba(test_design)[:, 1]
+
+
 def run_repeat(dataset: RoutingDataset, condition: str, seed: int) -> RepeatOutcome:
     """Fit on train, reference signals on calibration, score the test split."""
 
     from sklearn.metrics import balanced_accuracy_score
 
-    train_x, calibration_x, test_x, train_y, _, test_y = split_for_condition(
-        dataset.features, dataset.target, condition, seed
+    train_x, calibration_x, test_x, train_y, calibration_y, test_y = (
+        split_for_condition(dataset.features, dataset.target, condition, seed)
     )
     family_templates = _models(seed)
     primary = CalibratedClassifierCV(
@@ -308,7 +339,7 @@ def run_repeat(dataset: RoutingDataset, condition: str, seed: int) -> RepeatOutc
         scaler.transform(train_x)
     )
 
-    _, reference = _signals(
+    calibration_probability, reference = _signals(
         primary, family, scaler, detector, calibration_x, dataset.threshold
     )
     probability, raw = _signals(
@@ -334,6 +365,16 @@ def run_repeat(dataset: RoutingDataset, condition: str, seed: int) -> RepeatOutc
         scores[score_name] = scores[score_name] + 1e-9 * _percentile(
             reference["margin"], raw["margin"]
         )
+    scores["learned_router"] = _learned_router(
+        reference,
+        (calibration_probability >= dataset.threshold).astype(int) != calibration_y,
+        percentiles,
+        fallback=scores["confidence_only"],
+    )
+    margin_rank = _percentile(reference["margin"], raw["margin"])
+    scores["ood_gate_then_confidence"] = (
+        percentiles["ood"] >= OOD_GATE_PERCENTILE
+    ).astype(float) + margin_rank
     return RepeatOutcome(
         errors=errors,
         scores=scores,
@@ -376,6 +417,41 @@ def aurc(errors: np.ndarray, score: np.ndarray) -> float:
     cumulative = np.cumsum(errors[order])
     coverage = np.arange(1, len(errors) + 1)
     return float(np.mean(cumulative / coverage))
+
+
+def residual_error_rate_after_review(
+    errors: np.ndarray,
+    score: np.ndarray,
+    budget: float,
+    detection: float,
+    false_overturn: float,
+) -> float:
+    """Expected error rate after an imperfect reviewer handles routed records.
+
+    A routed error is corrected with probability ``detection``; a routed correct
+    output is wrongly overturned with probability ``false_overturn``.
+    """
+
+    routed = _review_mask(score, budget)
+    remaining = (
+        errors[~routed].sum()
+        + (1 - detection) * errors[routed].sum()
+        + false_overturn * (~errors[routed]).sum()
+    )
+    return float(remaining / len(errors))
+
+
+def _repeat_interval(values: list[float]) -> list[float]:
+    """95% t-interval for the mean across independent repeats."""
+
+    from scipy.stats import t
+
+    array = np.asarray(values, dtype=float)
+    array = array[~np.isnan(array)]
+    if len(array) < 2:
+        return [float("nan"), float("nan")]
+    half = t.ppf(0.975, len(array) - 1) * array.std(ddof=1) / np.sqrt(len(array))
+    return [round(float(array.mean() - half), 6), round(float(array.mean() + half), 6)]
 
 
 def _paired_bootstrap(
@@ -460,7 +536,78 @@ def summarise(
             ),
             "aurc_difference_ci95": [round(v, 6) for v in aurc_ci],
         }
+    primary_capture = capture_at(PRIMARY_BUDGET)
+    for challenger, comparison in comparisons.items():
+        comparison["error_capture_difference_repeat_ci95"] = _repeat_interval(
+            [
+                primary_capture(o.errors, o.scores[challenger])
+                - primary_capture(o.errors, o.scores["confidence_only"])
+                for o in outcomes
+            ]
+        )
+
+    exploratory = {}
+    for name in EXPLORATORY_SCORES:
+        differences = [
+            primary_capture(o.errors, o.scores[name])
+            - primary_capture(o.errors, o.scores["confidence_only"])
+            for o in outcomes
+        ]
+        exploratory[name] = {
+            "error_capture_mean": round(
+                float(
+                    np.nanmean(
+                        [primary_capture(o.errors, o.scores[name]) for o in outcomes]
+                    )
+                ),
+                6,
+            ),
+            "error_capture_difference": round(float(np.nanmean(differences)), 6),
+            "error_capture_difference_repeat_ci95": _repeat_interval(differences),
+            "aurc_difference": round(
+                float(
+                    np.mean(
+                        [
+                            aurc(o.errors, o.scores[name])
+                            - aurc(o.errors, o.scores["confidence_only"])
+                            for o in outcomes
+                        ]
+                    )
+                ),
+                6,
+            ),
+        }
+
+    reviewer = []
+    for detection, false_overturn in REVIEWER_SCENARIOS:
+        row = {
+            "detection": detection,
+            "false_overturn": false_overturn,
+            "no_review": round(float(np.mean([o.errors.mean() for o in outcomes])), 6),
+        }
+        for name in ("confidence_only", "governance_composite", *EXPLORATORY_SCORES):
+            row[name] = round(
+                float(
+                    np.mean(
+                        [
+                            residual_error_rate_after_review(
+                                o.errors,
+                                o.scores[name],
+                                PRIMARY_BUDGET,
+                                detection,
+                                false_overturn,
+                            )
+                            for o in outcomes
+                        ]
+                    )
+                ),
+                6,
+            )
+        reviewer.append(row)
+
     return {
+        "exploratory_vs_confidence_only": exploratory,
+        "imperfect_reviewer": reviewer,
         "repeats": len(outcomes),
         "test_records_per_repeat": int(np.mean([len(o.errors) for o in outcomes])),
         "mean_test_error_rate": round(
@@ -474,12 +621,54 @@ def summarise(
     }
 
 
+def regenerated_population_check(repeats: int) -> list[dict[str, object]]:
+    """Regenerate each synthetic dataset per repeat (robustness check).
+
+    The primary analysis reuses one dataset per cell, so its intervals reflect
+    test-record sampling only. Here every repeat draws a fresh synthetic
+    population, so the repeat-level interval also covers data-generation
+    variability.
+    """
+
+    rows = []
+    synthetic_names = [
+        d.name for d in offline_datasets() if d.name.startswith("synthetic")
+    ]
+    capture = lambda o, name: error_capture(  # noqa: E731
+        o.errors, o.scores[name], PRIMARY_BUDGET
+    )
+    for name in synthetic_names:
+        for condition in CONDITIONS:
+            outcomes = []
+            for repeat in range(repeats):
+                population = {
+                    d.name: d for d in offline_datasets(RANDOM_STATE + 1_000 + repeat)
+                }[name]
+                outcomes.append(
+                    run_repeat(population, condition, RANDOM_STATE + repeat)
+                )
+            row: dict[str, object] = {"dataset": name, "condition": condition}
+            for challenger in ("governance_composite", *EXPLORATORY_SCORES):
+                differences = [
+                    capture(o, challenger) - capture(o, "confidence_only")
+                    for o in outcomes
+                ]
+                row[challenger] = {
+                    "error_capture_difference": round(float(np.mean(differences)), 6),
+                    "repeat_ci95": _repeat_interval(differences),
+                }
+            rows.append(row)
+    return rows
+
+
 def run_routing_experiment(
     *,
     repeats: int = 10,
     resamples: int = 1_000,
     include_credit: bool = False,
+    credit_cache: Path | None = None,
     datasets: list[RoutingDataset] | None = None,
+    population_check: bool = True,
 ) -> dict[str, object]:
     """Run every dataset and condition and return a stable JSON payload."""
 
@@ -489,7 +678,7 @@ def run_routing_experiment(
         raise ValueError("resamples must be at least 10")
     selected = list(datasets) if datasets is not None else offline_datasets()
     if include_credit:
-        selected.append(credit_routing_dataset())
+        selected.append(credit_routing_dataset(credit_cache))
 
     results = []
     for dataset in selected:
@@ -508,6 +697,9 @@ def run_routing_experiment(
                 }
             )
     return {
+        "population_check": (
+            regenerated_population_check(repeats) if population_check else []
+        ),
         "schema_version": SCHEMA_VERSION,
         "research_question": (
             "Does combining uncertainty, out-of-distribution and model-disagreement "
@@ -543,44 +735,238 @@ def _verdict(comparison: dict[str, object]) -> str:
     return "no clear difference"
 
 
-def _interpretation(tally: dict[str, int]) -> list[str]:
+def _exploratory_counts(payload: dict[str, object]) -> dict[str, dict[str, int]]:
+    """Count repeat-level verdicts for each exploratory router."""
+
+    counts = {
+        name: {"better": 0, "worse": 0, "no clear difference": 0}
+        for name in EXPLORATORY_SCORES
+    }
+    for result in payload["results"]:
+        for name, entry in result.get("exploratory_vs_confidence_only", {}).items():
+            low, high = entry["error_capture_difference_repeat_ci95"]
+            if np.isnan(low):
+                continue
+            verdict = (
+                "better" if low > 0 else "worse" if high < 0 else "no clear difference"
+            )
+            counts[name][verdict] += 1
+    return counts
+
+
+def _interpretation(
+    tally: dict[str, int], payload: dict[str, object] | None = None
+) -> list[str]:
     """Return the interpretation that matches the observed verdict pattern."""
 
-    if tally["worse"] > tally["better"]:
+    if tally["worse"] <= tally["better"]:
         return [
             "## Interpretation",
             "",
-            "The hypothesis that blending reliability signals into one routing "
-            "score beats confidence alone is **not supported**. Out-of-distribution "
-            "and disagreement scores measure how *unusual* a record is, not how "
-            "likely the model is to be *wrong*; averaging their percentiles with "
-            "the threshold margin dilutes the strongest error signal. Under "
-            "covariate shift the gap narrows, which is where unusualness and "
-            "error begin to coincide.",
-            "",
-            "The design implication for TrustLens is that signals should keep "
-            "separate roles. Calibrated confidence should rank individual records "
-            "for review, while drift and out-of-distribution checks act as "
-            "system-level gates that pause or escalate processing. The locked "
-            "rules in `trustlens.governance` already follow that gate structure; "
-            "this experiment provides evidence for keeping it rather than "
-            "replacing it with a blended score. Whether gates improve *human* "
-            "decisions remains the question for the preregistered pilot.",
+            "The blended score was not consistently worse than confidence alone; "
+            "see the tables for where it helped.",
         ]
-    if tally["better"] > tally["worse"]:
-        return [
-            "## Interpretation",
-            "",
-            "The blended governance score routed more errors to review than "
-            "confidence alone in most cells, supporting the hypothesis under "
-            "the declared conditions.",
-        ]
-    return [
+    lines = [
         "## Interpretation",
         "",
-        "The evidence is mixed: the blended score neither consistently helped "
-        "nor harmed routing relative to confidence alone.",
+        "The hypothesis that blending reliability signals into one routing "
+        "score beats confidence alone is **not supported**. Out-of-distribution "
+        "and disagreement scores measure how *unusual* a record is, not how "
+        "likely the model is to be *wrong*; averaging their percentiles with "
+        "the threshold margin dilutes the strongest error signal. Under "
+        "covariate shift the gap narrows, which is where unusualness and "
+        "error begin to coincide.",
     ]
+    counts = _exploratory_counts(payload) if payload else None
+    if counts and sum(counts["ood_gate_then_confidence"].values()):
+        gate, learned = counts["ood_gate_then_confidence"], counts["learned_router"]
+        cells = sum(gate.values())
+        lines.extend(
+            [
+                "",
+                "The exploratory analyses sharpen this. A router *learned* from "
+                "the calibration split was clearly better than confidence in "
+                f"{learned['better']} of {cells} cells and clearly worse in "
+                f"{learned['worse']}. Weighting the signals by how well they "
+                "predict errors recovers confidence-level performance but adds "
+                "nothing measurable beyond it. The OOD-first gate, which mirrors the rule order in "
+                f"`trustlens.governance`, was clearly worse in {gate['worse']} of "
+                f"{cells} cells, because it spends review capacity on unusual "
+                "records that the model usually gets right.",
+                "",
+                "**Design implication.** Calibrated confidence should decide "
+                "which records use the review budget. Individual OOD flags cannot "
+                "be justified as a way to find more errors. If they are kept, it "
+                "should be for a different reason that needs its own evidence: "
+                "for example, catching confidently wrong outputs under severe "
+                "shift, or accountability for unsupported inputs. Even then they "
+                "should draw on separate review capacity rather than displacing "
+                "confidence-ranked cases. The locked v0.4 rules are not changed "
+                "here, because changing them would require new development "
+                "evidence; this is recorded as a finding for the next locked "
+                "release.",
+            ]
+        )
+    lines.extend(
+        [
+            "",
+            "Whether any routing improves *human* decisions remains the question "
+            "for the preregistered pilot.",
+        ]
+    )
+    return lines
+
+
+def _fmt_interval(interval: list[float] | None, digits: int = 3) -> str:
+    if not interval or any(np.isnan(value) for value in interval):
+        return "n/a"
+    return f"[{interval[0]:+.{digits}f}, {interval[1]:+.{digits}f}]"
+
+
+def _robustness_sections(payload: dict[str, object]) -> list[str]:
+    """Exploratory, sensitivity and limitation sections of the report."""
+
+    budget = f"{PRIMARY_BUDGET:.0%}"
+    lines = [
+        "## Exploratory analyses (added after the primary result)",
+        "",
+        "These routers were added *after* the primary result was known, to probe "
+        "the equal-weight limitation. They are hypothesis-generating, do not "
+        "change the verdicts above, and need confirmation on fresh data.",
+        "",
+        "- **Learned router:** a logistic regression trained on the calibration "
+        "split to predict model errors from the margin, OOD and disagreement "
+        "percentiles. It never sees test labels.",
+        "- **OOD gate, then confidence:** the rule structure in "
+        "`trustlens.governance`. Records above the 95th OOD percentile are "
+        "reviewed first; the remaining budget is filled by confidence ranking.",
+        "",
+        f"| Dataset | Condition | Router | Capture at {budget} | Δ vs confidence | "
+        "Repeat-level 95% CI | AURC Δ |",
+        "|---|---|---|---:|---:|---:|---:|",
+    ]
+    for result in payload["results"]:
+        for name, entry in result.get("exploratory_vs_confidence_only", {}).items():
+            lines.append(
+                f"| {result['dataset']} | {result['condition']} | {name} | "
+                f"{entry['error_capture_mean']:.3f} | "
+                f"{entry['error_capture_difference']:+.3f} | "
+                f"{_fmt_interval(entry['error_capture_difference_repeat_ci95'])} | "
+                f"{entry['aurc_difference']:+.4f} |"
+            )
+
+    lines.extend(
+        [
+            "",
+            "## Sensitivity to imperfect reviewers",
+            "",
+            f"Expected overall error rate after review at a {budget} budget. A "
+            "reviewer corrects a routed error with the given detection rate and "
+            "wrongly overturns a routed correct output with the given "
+            "false-overturn rate. Lower is better; the no-review column is the "
+            "model's own error rate.",
+            "",
+            "| Dataset | Condition | Detection | False overturn | No review | "
+            "Confidence only | Governance composite | Learned router | "
+            "OOD gate + confidence |",
+            "|---|---|---:|---:|---:|---:|---:|---:|---:|",
+        ]
+    )
+    harmful = 0
+    for result in payload["results"]:
+        for row in result.get("imperfect_reviewer", []):
+            if row["confidence_only"] > row["no_review"]:
+                harmful += 1
+            lines.append(
+                f"| {result['dataset']} | {result['condition']} | "
+                f"{row['detection']:.1f} | {row['false_overturn']:.1f} | "
+                f"{row['no_review']:.3f} | {row['confidence_only']:.3f} | "
+                f"{row['governance_composite']:.3f} | {row['learned_router']:.3f} | "
+                f"{row['ood_gate_then_confidence']:.3f} |"
+            )
+    lines.extend(
+        [
+            "",
+            "Every router sends the same number of records to review, so the "
+            "expected error rate after review is lowest for whichever router "
+            "routes the most errors, at any detection or false-overturn rate. "
+            "Imperfect reviewers shrink the benefit of review but cannot change "
+            "the ranking of routers. Review becomes harmful when the share of "
+            "routed records that are errors falls below "
+            "false-overturn / (detection + false-overturn). "
+            + (
+                f"That happened for confidence routing in {harmful} scenario rows, "
+                "so human review is not automatically protective."
+                if harmful
+                else "That never happened for confidence routing here, but the "
+                "margin shrinks quickly as false overturns rise."
+            ),
+            "",
+        ]
+    )
+
+    population = payload.get("population_check", [])
+    if population:
+        lines.extend(
+            [
+                "## Regenerated-population check",
+                "",
+                "Each repeat draws a fresh synthetic population, so the "
+                "repeat-level interval also covers data-generation variability, "
+                f"not only test sampling. Values are differences in error capture "
+                f"at {budget} versus confidence only.",
+                "",
+                "| Dataset | Condition | Governance composite | 95% CI | "
+                "Learned router | 95% CI | OOD gate + confidence | 95% CI |",
+                "|---|---|---:|---:|---:|---:|---:|---:|",
+            ]
+        )
+        for row in population:
+            cells = " | ".join(
+                f"{row[name]['error_capture_difference']:+.3f} | "
+                f"{_fmt_interval(row[name]['repeat_ci95'])}"
+                for name in ("governance_composite", *EXPLORATORY_SCORES)
+            )
+            lines.append(f"| {row['dataset']} | {row['condition']} | {cells} |")
+        lines.append("")
+
+    credit_ran = any(r["dataset"] == "south_german_credit" for r in payload["results"])
+    lines.extend(
+        [
+            "## Limitations and how they were addressed",
+            "",
+            "| Limitation | Status | What was done |",
+            "|---|---|---|",
+            "| Error capture assumes a perfect reviewer | Partly addressed | "
+            "Imperfect-reviewer sensitivity analysis above. Real reviewer "
+            "behaviour still needs the preregistered human-factors pilot. |",
+            "| Intervals covered test-record sampling only | Addressed | "
+            "Repeat-level intervals for every comparison and a "
+            "regenerated-population check for the synthetic datasets. |",
+            "| Equal composite weights are not optimised | Addressed "
+            "(exploratory) | Learned router fitted on the calibration split, and "
+            "the OOD-gate rule used by the governance engine. |",
+            "| Mostly synthetic data; no credit-domain routing evidence | "
+            + (
+                "Addressed | South German Credit is included in this run. |"
+                if credit_ran
+                else "Open until the CI run completes | CI runs "
+                "`trustlens-routing-experiment --include-credit` and uploads the "
+                "result as a build artifact; locally, `--credit-cache` accepts a "
+                "downloaded, checksum-verified archive. |"
+            ),
+            "| Exploratory routers were added after seeing results | Open | "
+            "Clearly labelled; they must be confirmed on a dataset not used "
+            "here before any claim is made. |",
+            "| One primary model family (calibrated random forest) | Open | "
+            "Results may differ for models with poorer calibration, where "
+            "confidence is a weaker error signal. |",
+            "| Few errors on the breast-cancer data | Open | Intervals there are "
+            "wide; conclusions rest mainly on the synthetic tasks. |",
+            "",
+        ]
+    )
+    return lines
 
 
 def build_report(payload: dict[str, object]) -> str:
@@ -641,11 +1027,14 @@ def build_report(payload: dict[str, object]) -> str:
             "",
             f"Difference in error capture at {PRIMARY_BUDGET:.0%} (positive favours "
             "the challenger) and in AURC (negative favours the challenger), with "
-            "95% paired bootstrap intervals.",
+            "95% paired bootstrap intervals over test records. The repeat-level "
+            "interval treats each of the repeated splits as one observation, "
+            "which is wider and less optimistic. Verdicts use the bootstrap "
+            "interval as declared.",
             "",
-            "| Dataset | Condition | Challenger | Capture Δ | 95% CI | AURC Δ | "
-            "95% CI | Verdict |",
-            "|---|---|---|---:|---:|---:|---:|---|",
+            "| Dataset | Condition | Challenger | Capture Δ | 95% CI | "
+            "Repeat-level 95% CI | AURC Δ | 95% CI | Verdict |",
+            "|---|---|---|---:|---:|---:|---:|---:|---|",
         ]
     )
     tally: dict[str, int] = {"better": 0, "worse": 0, "no clear difference": 0}
@@ -660,6 +1049,7 @@ def build_report(payload: dict[str, object]) -> str:
                 f"| {result['dataset']} | {result['condition']} | {challenger} | "
                 f"{comparison['error_capture_difference']:+.3f} | "
                 f"[{capture_low:+.3f}, {capture_high:+.3f}] | "
+                f"{_fmt_interval(comparison.get('error_capture_difference_repeat_ci95'))} | "
                 f"{comparison['aurc_difference']:+.4f} | "
                 f"[{aurc_low:+.4f}, {aurc_high:+.4f}] | {verdict} |"
             )
@@ -675,24 +1065,11 @@ def build_report(payload: dict[str, object]) -> str:
             f"clear difference in {tally['no clear difference']} (95% interval "
             "of the paired difference excluding or including zero).",
             "",
-            *_interpretation(tally),
-            "",
-            "## Limitations",
-            "",
-            "- Error capture assumes a reviewer recognises every routed error; the "
-            "preregistered human-factors pilot is needed to test that assumption.",
-            "- Synthetic datasets control difficulty and shift but do not represent "
-            "real applicants. The South German Credit run is reproducible with "
-            "`trustlens-routing-experiment --include-credit` and requires network "
-            "access to the UCI archive.",
-            "- Repeats share one dataset per cell, so intervals describe "
-            "sampling variability of the test records, not of the data-generating "
-            "population.",
-            "- Equal composite weights are a declared default, not an optimised "
-            "policy; learned weights would need a separate validation split.",
+            *_interpretation(tally, payload),
             "",
         ]
     )
+    lines.extend(_robustness_sections(payload))
     return "\n".join(lines)
 
 
@@ -776,6 +1153,17 @@ def main() -> None:
     parser.add_argument("--repeats", type=int, default=10)
     parser.add_argument("--resamples", type=int, default=1_000)
     parser.add_argument("--include-credit", action="store_true")
+    parser.add_argument(
+        "--credit-cache",
+        type=Path,
+        default=None,
+        help="Path to a downloaded UCI South German Credit archive (checksum-verified)",
+    )
+    parser.add_argument(
+        "--skip-population-check",
+        action="store_true",
+        help="Skip the regenerated-synthetic-population robustness check",
+    )
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--report", type=Path, default=DEFAULT_REPORT)
     parser.add_argument("--figure", type=Path, default=DEFAULT_FIGURE)
@@ -784,7 +1172,9 @@ def main() -> None:
     payload = run_routing_experiment(
         repeats=args.repeats,
         resamples=args.resamples,
-        include_credit=args.include_credit,
+        include_credit=args.include_credit or args.credit_cache is not None,
+        credit_cache=args.credit_cache,
+        population_check=not args.skip_population_check,
     )
     write_outputs(
         payload, args.output, args.report, None if args.no_figure else args.figure

@@ -9,6 +9,158 @@
     "numpy": "2.5.3",
     "scikit-learn": "1.9.1"
   },
+  "population_check": [
+    {
+      "condition": "in_distribution",
+      "dataset": "synthetic_credit_like",
+      "governance_composite": {
+        "error_capture_difference": -0.241805,
+        "repeat_ci95": [
+          -0.29031,
+          -0.1933
+        ]
+      },
+      "learned_router": {
+        "error_capture_difference": 0.003205,
+        "repeat_ci95": [
+          -0.031086,
+          0.037495
+        ]
+      },
+      "ood_gate_then_confidence": {
+        "error_capture_difference": -0.075132,
+        "repeat_ci95": [
+          -0.107949,
+          -0.042315
+        ]
+      }
+    },
+    {
+      "condition": "covariate_shift",
+      "dataset": "synthetic_credit_like",
+      "governance_composite": {
+        "error_capture_difference": -0.085552,
+        "repeat_ci95": [
+          -0.149661,
+          -0.021443
+        ]
+      },
+      "learned_router": {
+        "error_capture_difference": -0.018827,
+        "repeat_ci95": [
+          -0.044248,
+          0.006593
+        ]
+      },
+      "ood_gate_then_confidence": {
+        "error_capture_difference": -0.087129,
+        "repeat_ci95": [
+          -0.124224,
+          -0.050033
+        ]
+      }
+    },
+    {
+      "condition": "measurement_noise",
+      "dataset": "synthetic_credit_like",
+      "governance_composite": {
+        "error_capture_difference": -0.152688,
+        "repeat_ci95": [
+          -0.194474,
+          -0.110902
+        ]
+      },
+      "learned_router": {
+        "error_capture_difference": -0.00183,
+        "repeat_ci95": [
+          -0.03095,
+          0.02729
+        ]
+      },
+      "ood_gate_then_confidence": {
+        "error_capture_difference": -0.178161,
+        "repeat_ci95": [
+          -0.218525,
+          -0.137797
+        ]
+      }
+    },
+    {
+      "condition": "in_distribution",
+      "dataset": "synthetic_multimodal",
+      "governance_composite": {
+        "error_capture_difference": -0.224941,
+        "repeat_ci95": [
+          -0.265976,
+          -0.183906
+        ]
+      },
+      "learned_router": {
+        "error_capture_difference": -0.000462,
+        "repeat_ci95": [
+          -0.024128,
+          0.023203
+        ]
+      },
+      "ood_gate_then_confidence": {
+        "error_capture_difference": -0.062067,
+        "repeat_ci95": [
+          -0.086866,
+          -0.037267
+        ]
+      }
+    },
+    {
+      "condition": "covariate_shift",
+      "dataset": "synthetic_multimodal",
+      "governance_composite": {
+        "error_capture_difference": -0.067284,
+        "repeat_ci95": [
+          -0.109424,
+          -0.025144
+        ]
+      },
+      "learned_router": {
+        "error_capture_difference": -0.010449,
+        "repeat_ci95": [
+          -0.031224,
+          0.010327
+        ]
+      },
+      "ood_gate_then_confidence": {
+        "error_capture_difference": -0.093412,
+        "repeat_ci95": [
+          -0.146794,
+          -0.040031
+        ]
+      }
+    },
+    {
+      "condition": "measurement_noise",
+      "dataset": "synthetic_multimodal",
+      "governance_composite": {
+        "error_capture_difference": -0.107202,
+        "repeat_ci95": [
+          -0.132952,
+          -0.081452
+        ]
+      },
+      "learned_router": {
+        "error_capture_difference": -0.007348,
+        "repeat_ci95": [
+          -0.021595,
+          0.006899
+        ]
+      },
+      "ood_gate_then_confidence": {
+        "error_capture_difference": -0.110612,
+        "repeat_ci95": [
+          -0.133378,
+          -0.087846
+        ]
+      }
+    }
+  ],
   "primary_metric": "error capture at a 20% review budget",
   "python_version": "3.13.18",
   "random_state": 42,
@@ -27,6 +179,10 @@
           "error_capture_difference_ci95": [
             -0.224821,
             -0.161686
+          ],
+          "error_capture_difference_repeat_ci95": [
+            -0.209774,
+            -0.175094
           ]
         },
         "margin_plus_disagreement": {
@@ -39,6 +195,10 @@
           "error_capture_difference_ci95": [
             -0.107993,
             -0.049512
+          ],
+          "error_capture_difference_repeat_ci95": [
+            -0.089758,
+            -0.056565
           ]
         },
         "margin_plus_ood": {
@@ -51,6 +211,10 @@
           "error_capture_difference_ci95": [
             -0.214745,
             -0.15043
+          ],
+          "error_capture_difference_repeat_ci95": [
+            -0.209272,
+            -0.157128
           ]
         }
       },
@@ -58,6 +222,73 @@
       "dataset": "synthetic_credit_like",
       "decision_threshold": 0.5,
       "description": "3,000 synthetic records, 30% positive class, label noise",
+      "exploratory_vs_confidence_only": {
+        "learned_router": {
+          "aurc_difference": -0.004292,
+          "error_capture_difference": 0.028488,
+          "error_capture_difference_repeat_ci95": [
+            -0.008907,
+            0.065883
+          ],
+          "error_capture_mean": 0.526541
+        },
+        "ood_gate_then_confidence": {
+          "aurc_difference": 0.005998,
+          "error_capture_difference": -0.047869,
+          "error_capture_difference_repeat_ci95": [
+            -0.062845,
+            -0.032893
+          ],
+          "error_capture_mean": 0.450183
+        }
+      },
+      "imperfect_reviewer": [
+        {
+          "confidence_only": 0.074167,
+          "detection": 1.0,
+          "false_overturn": 0.0,
+          "governance_composite": 0.102667,
+          "learned_router": 0.070167,
+          "no_review": 0.147833,
+          "ood_gate_then_confidence": 0.081333
+        },
+        {
+          "confidence_only": 0.0889,
+          "detection": 0.8,
+          "false_overturn": 0.0,
+          "governance_composite": 0.1117,
+          "learned_router": 0.0857,
+          "no_review": 0.147833,
+          "ood_gate_then_confidence": 0.094633
+        },
+        {
+          "confidence_only": 0.103633,
+          "detection": 0.6,
+          "false_overturn": 0.0,
+          "governance_composite": 0.120733,
+          "learned_router": 0.101233,
+          "no_review": 0.147833,
+          "ood_gate_then_confidence": 0.107933
+        },
+        {
+          "confidence_only": 0.101533,
+          "detection": 0.8,
+          "false_overturn": 0.1,
+          "governance_composite": 0.127183,
+          "learned_router": 0.097933,
+          "no_review": 0.147833,
+          "ood_gate_then_confidence": 0.107983
+        },
+        {
+          "confidence_only": 0.116267,
+          "detection": 0.6,
+          "false_overturn": 0.1,
+          "governance_composite": 0.136217,
+          "learned_router": 0.113467,
+          "no_review": 0.147833,
+          "ood_gate_then_confidence": 0.121283
+        }
+      ],
       "mean_test_balanced_accuracy": 0.798167,
       "mean_test_error_rate": 0.147833,
       "repeats": 10,
@@ -149,6 +380,10 @@
           "error_capture_difference_ci95": [
             -0.087793,
             -0.054142
+          ],
+          "error_capture_difference_repeat_ci95": [
+            -0.084768,
+            -0.051574
           ]
         },
         "margin_plus_disagreement": {
@@ -161,6 +396,10 @@
           "error_capture_difference_ci95": [
             -0.052873,
             -0.02194
+          ],
+          "error_capture_difference_repeat_ci95": [
+            -0.054933,
+            -0.014422
           ]
         },
         "margin_plus_ood": {
@@ -173,6 +412,10 @@
           "error_capture_difference_ci95": [
             -0.055986,
             -0.025255
+          ],
+          "error_capture_difference_repeat_ci95": [
+            -0.05931,
+            -0.013804
           ]
         }
       },
@@ -180,6 +423,73 @@
       "dataset": "synthetic_credit_like",
       "decision_threshold": 0.5,
       "description": "3,000 synthetic records, 30% positive class, label noise",
+      "exploratory_vs_confidence_only": {
+        "learned_router": {
+          "aurc_difference": -0.000584,
+          "error_capture_difference": -0.012842,
+          "error_capture_difference_repeat_ci95": [
+            -0.03943,
+            0.013745
+          ],
+          "error_capture_mean": 0.414852
+        },
+        "ood_gate_then_confidence": {
+          "aurc_difference": 0.008203,
+          "error_capture_difference": -0.098199,
+          "error_capture_difference_repeat_ci95": [
+            -0.132244,
+            -0.064154
+          ],
+          "error_capture_mean": 0.329495
+        }
+      },
+      "imperfect_reviewer": [
+        {
+          "confidence_only": 0.113667,
+          "detection": 1.0,
+          "false_overturn": 0.0,
+          "governance_composite": 0.127133,
+          "learned_router": 0.1164,
+          "no_review": 0.1988,
+          "ood_gate_then_confidence": 0.133
+        },
+        {
+          "confidence_only": 0.130693,
+          "detection": 0.8,
+          "false_overturn": 0.0,
+          "governance_composite": 0.141467,
+          "learned_router": 0.13288,
+          "no_review": 0.1988,
+          "ood_gate_then_confidence": 0.14616
+        },
+        {
+          "confidence_only": 0.14772,
+          "detection": 0.6,
+          "false_overturn": 0.0,
+          "governance_composite": 0.1558,
+          "learned_router": 0.14936,
+          "no_review": 0.1988,
+          "ood_gate_then_confidence": 0.15932
+        },
+        {
+          "confidence_only": 0.14218,
+          "detection": 0.8,
+          "false_overturn": 0.1,
+          "governance_composite": 0.1543,
+          "learned_router": 0.14464,
+          "no_review": 0.1988,
+          "ood_gate_then_confidence": 0.15958
+        },
+        {
+          "confidence_only": 0.159207,
+          "detection": 0.6,
+          "false_overturn": 0.1,
+          "governance_composite": 0.168633,
+          "learned_router": 0.16112,
+          "no_review": 0.1988,
+          "ood_gate_then_confidence": 0.17274
+        }
+      ],
       "mean_test_balanced_accuracy": 0.764972,
       "mean_test_error_rate": 0.1988,
       "repeats": 10,
@@ -271,6 +581,10 @@
           "error_capture_difference_ci95": [
             -0.123323,
             -0.068738
+          ],
+          "error_capture_difference_repeat_ci95": [
+            -0.135581,
+            -0.044847
           ]
         },
         "margin_plus_disagreement": {
@@ -283,6 +597,10 @@
           "error_capture_difference_ci95": [
             -0.065742,
             -0.015291
+          ],
+          "error_capture_difference_repeat_ci95": [
+            -0.067304,
+            -0.006176
           ]
         },
         "margin_plus_ood": {
@@ -295,6 +613,10 @@
           "error_capture_difference_ci95": [
             -0.117166,
             -0.061868
+          ],
+          "error_capture_difference_repeat_ci95": [
+            -0.121179,
+            -0.050291
           ]
         }
       },
@@ -302,6 +624,73 @@
       "dataset": "synthetic_credit_like",
       "decision_threshold": 0.5,
       "description": "3,000 synthetic records, 30% positive class, label noise",
+      "exploratory_vs_confidence_only": {
+        "learned_router": {
+          "aurc_difference": -0.002381,
+          "error_capture_difference": 0.00171,
+          "error_capture_difference_repeat_ci95": [
+            -0.026919,
+            0.030339
+          ],
+          "error_capture_mean": 0.383188
+        },
+        "ood_gate_then_confidence": {
+          "aurc_difference": 0.013256,
+          "error_capture_difference": -0.098823,
+          "error_capture_difference_repeat_ci95": [
+            -0.123175,
+            -0.074471
+          ],
+          "error_capture_mean": 0.282655
+        }
+      },
+      "imperfect_reviewer": [
+        {
+          "confidence_only": 0.1195,
+          "detection": 1.0,
+          "false_overturn": 0.0,
+          "governance_composite": 0.136667,
+          "learned_router": 0.119167,
+          "no_review": 0.192833,
+          "ood_gate_then_confidence": 0.1385
+        },
+        {
+          "confidence_only": 0.134167,
+          "detection": 0.8,
+          "false_overturn": 0.0,
+          "governance_composite": 0.1479,
+          "learned_router": 0.1339,
+          "no_review": 0.192833,
+          "ood_gate_then_confidence": 0.149367
+        },
+        {
+          "confidence_only": 0.148833,
+          "detection": 0.6,
+          "false_overturn": 0.0,
+          "governance_composite": 0.159133,
+          "learned_router": 0.148633,
+          "no_review": 0.192833,
+          "ood_gate_then_confidence": 0.160233
+        },
+        {
+          "confidence_only": 0.146833,
+          "detection": 0.8,
+          "false_overturn": 0.1,
+          "governance_composite": 0.162283,
+          "learned_router": 0.146533,
+          "no_review": 0.192833,
+          "ood_gate_then_confidence": 0.163933
+        },
+        {
+          "confidence_only": 0.1615,
+          "detection": 0.6,
+          "false_overturn": 0.1,
+          "governance_composite": 0.173517,
+          "learned_router": 0.161267,
+          "no_review": 0.192833,
+          "ood_gate_then_confidence": 0.1748
+        }
+      ],
       "mean_test_balanced_accuracy": 0.769681,
       "mean_test_error_rate": 0.192833,
       "repeats": 10,
@@ -393,6 +782,10 @@
           "error_capture_difference_ci95": [
             -0.183556,
             -0.127469
+          ],
+          "error_capture_difference_repeat_ci95": [
+            -0.17256,
+            -0.133921
           ]
         },
         "margin_plus_disagreement": {
@@ -405,6 +798,10 @@
           "error_capture_difference_ci95": [
             -0.12997,
             -0.077001
+          ],
+          "error_capture_difference_repeat_ci95": [
+            -0.122502,
+            -0.073165
           ]
         },
         "margin_plus_ood": {
@@ -417,6 +814,10 @@
           "error_capture_difference_ci95": [
             -0.146501,
             -0.088494
+          ],
+          "error_capture_difference_repeat_ci95": [
+            -0.130949,
+            -0.100857
           ]
         }
       },
@@ -424,6 +825,73 @@
       "dataset": "synthetic_multimodal",
       "decision_threshold": 0.5,
       "description": "3,000 synthetic records, three clusters per class",
+      "exploratory_vs_confidence_only": {
+        "learned_router": {
+          "aurc_difference": -0.001866,
+          "error_capture_difference": -0.000739,
+          "error_capture_difference_repeat_ci95": [
+            -0.024758,
+            0.02328
+          ],
+          "error_capture_mean": 0.41874
+        },
+        "ood_gate_then_confidence": {
+          "aurc_difference": 0.008656,
+          "error_capture_difference": -0.062645,
+          "error_capture_difference_repeat_ci95": [
+            -0.088945,
+            -0.036345
+          ],
+          "error_capture_mean": 0.356834
+        }
+      },
+      "imperfect_reviewer": [
+        {
+          "confidence_only": 0.112833,
+          "detection": 1.0,
+          "false_overturn": 0.0,
+          "governance_composite": 0.1425,
+          "learned_router": 0.113,
+          "no_review": 0.194333,
+          "ood_gate_then_confidence": 0.125333
+        },
+        {
+          "confidence_only": 0.129133,
+          "detection": 0.8,
+          "false_overturn": 0.0,
+          "governance_composite": 0.152867,
+          "learned_router": 0.129267,
+          "no_review": 0.194333,
+          "ood_gate_then_confidence": 0.139133
+        },
+        {
+          "confidence_only": 0.145433,
+          "detection": 0.6,
+          "false_overturn": 0.0,
+          "governance_composite": 0.163233,
+          "learned_router": 0.145533,
+          "no_review": 0.194333,
+          "ood_gate_then_confidence": 0.152933
+        },
+        {
+          "confidence_only": 0.140983,
+          "detection": 0.8,
+          "false_overturn": 0.1,
+          "governance_composite": 0.167683,
+          "learned_router": 0.141133,
+          "no_review": 0.194333,
+          "ood_gate_then_confidence": 0.152233
+        },
+        {
+          "confidence_only": 0.157283,
+          "detection": 0.6,
+          "false_overturn": 0.1,
+          "governance_composite": 0.17805,
+          "learned_router": 0.1574,
+          "no_review": 0.194333,
+          "ood_gate_then_confidence": 0.166033
+        }
+      ],
       "mean_test_balanced_accuracy": 0.805638,
       "mean_test_error_rate": 0.194333,
       "repeats": 10,
@@ -515,6 +983,10 @@
           "error_capture_difference_ci95": [
             -0.018276,
             0.013257
+          ],
+          "error_capture_difference_repeat_ci95": [
+            -0.02466,
+            0.018279
           ]
         },
         "margin_plus_disagreement": {
@@ -527,6 +999,10 @@
           "error_capture_difference_ci95": [
             -0.052733,
             -0.025577
+          ],
+          "error_capture_difference_repeat_ci95": [
+            -0.058958,
+            -0.018279
           ]
         },
         "margin_plus_ood": {
@@ -539,6 +1015,10 @@
           "error_capture_difference_ci95": [
             -0.009796,
             0.01717
+          ],
+          "error_capture_difference_repeat_ci95": [
+            -0.008142,
+            0.015456
           ]
         }
       },
@@ -546,6 +1026,73 @@
       "dataset": "synthetic_multimodal",
       "decision_threshold": 0.5,
       "description": "3,000 synthetic records, three clusters per class",
+      "exploratory_vs_confidence_only": {
+        "learned_router": {
+          "aurc_difference": 0.004948,
+          "error_capture_difference": -0.000463,
+          "error_capture_difference_repeat_ci95": [
+            -0.014033,
+            0.013108
+          ],
+          "error_capture_mean": 0.344087
+        },
+        "ood_gate_then_confidence": {
+          "aurc_difference": 0.003451,
+          "error_capture_difference": -0.017162,
+          "error_capture_difference_repeat_ci95": [
+            -0.042483,
+            0.00816
+          ],
+          "error_capture_mean": 0.327388
+        }
+      },
+      "imperfect_reviewer": [
+        {
+          "confidence_only": 0.166667,
+          "detection": 1.0,
+          "false_overturn": 0.0,
+          "governance_composite": 0.167333,
+          "learned_router": 0.166667,
+          "no_review": 0.254,
+          "ood_gate_then_confidence": 0.170733
+        },
+        {
+          "confidence_only": 0.184133,
+          "detection": 0.8,
+          "false_overturn": 0.0,
+          "governance_composite": 0.184667,
+          "learned_router": 0.184133,
+          "no_review": 0.254,
+          "ood_gate_then_confidence": 0.187387
+        },
+        {
+          "confidence_only": 0.2016,
+          "detection": 0.6,
+          "false_overturn": 0.0,
+          "governance_composite": 0.202,
+          "learned_router": 0.2016,
+          "no_review": 0.254,
+          "ood_gate_then_confidence": 0.20404
+        },
+        {
+          "confidence_only": 0.1954,
+          "detection": 0.8,
+          "false_overturn": 0.1,
+          "governance_composite": 0.196,
+          "learned_router": 0.1954,
+          "no_review": 0.254,
+          "ood_gate_then_confidence": 0.19906
+        },
+        {
+          "confidence_only": 0.212867,
+          "detection": 0.6,
+          "false_overturn": 0.1,
+          "governance_composite": 0.213333,
+          "learned_router": 0.212867,
+          "no_review": 0.254,
+          "ood_gate_then_confidence": 0.215713
+        }
+      ],
       "mean_test_balanced_accuracy": 0.749977,
       "mean_test_error_rate": 0.254,
       "repeats": 10,
@@ -637,6 +1184,10 @@
           "error_capture_difference_ci95": [
             -0.11088,
             -0.065307
+          ],
+          "error_capture_difference_repeat_ci95": [
+            -0.113297,
+            -0.059646
           ]
         },
         "margin_plus_disagreement": {
@@ -649,6 +1200,10 @@
           "error_capture_difference_ci95": [
             -0.079681,
             -0.038152
+          ],
+          "error_capture_difference_repeat_ci95": [
+            -0.092024,
+            -0.03078
           ]
         },
         "margin_plus_ood": {
@@ -661,6 +1216,10 @@
           "error_capture_difference_ci95": [
             -0.090419,
             -0.049603
+          ],
+          "error_capture_difference_repeat_ci95": [
+            -0.100199,
+            -0.040263
           ]
         }
       },
@@ -668,6 +1227,73 @@
       "dataset": "synthetic_multimodal",
       "decision_threshold": 0.5,
       "description": "3,000 synthetic records, three clusters per class",
+      "exploratory_vs_confidence_only": {
+        "learned_router": {
+          "aurc_difference": 0.001825,
+          "error_capture_difference": -0.007117,
+          "error_capture_difference_repeat_ci95": [
+            -0.022924,
+            0.00869
+          ],
+          "error_capture_mean": 0.340295
+        },
+        "ood_gate_then_confidence": {
+          "aurc_difference": 0.023022,
+          "error_capture_difference": -0.106286,
+          "error_capture_difference_repeat_ci95": [
+            -0.130173,
+            -0.082399
+          ],
+          "error_capture_mean": 0.241126
+        }
+      },
+      "imperfect_reviewer": [
+        {
+          "confidence_only": 0.173667,
+          "detection": 1.0,
+          "false_overturn": 0.0,
+          "governance_composite": 0.196833,
+          "learned_router": 0.1755,
+          "no_review": 0.266167,
+          "ood_gate_then_confidence": 0.202167
+        },
+        {
+          "confidence_only": 0.192167,
+          "detection": 0.8,
+          "false_overturn": 0.0,
+          "governance_composite": 0.2107,
+          "learned_router": 0.193633,
+          "no_review": 0.266167,
+          "ood_gate_then_confidence": 0.214967
+        },
+        {
+          "confidence_only": 0.210667,
+          "detection": 0.6,
+          "false_overturn": 0.0,
+          "governance_composite": 0.224567,
+          "learned_router": 0.211767,
+          "no_review": 0.266167,
+          "ood_gate_then_confidence": 0.227767
+        },
+        {
+          "confidence_only": 0.202917,
+          "detection": 0.8,
+          "false_overturn": 0.1,
+          "governance_composite": 0.223767,
+          "learned_router": 0.204567,
+          "no_review": 0.266167,
+          "ood_gate_then_confidence": 0.228567
+        },
+        {
+          "confidence_only": 0.221417,
+          "detection": 0.6,
+          "false_overturn": 0.1,
+          "governance_composite": 0.237633,
+          "learned_router": 0.2227,
+          "no_review": 0.266167,
+          "ood_gate_then_confidence": 0.241367
+        }
+      ],
       "mean_test_balanced_accuracy": 0.733923,
       "mean_test_error_rate": 0.266167,
       "repeats": 10,
@@ -759,6 +1385,10 @@
           "error_capture_difference_ci95": [
             -0.182161,
             0.008333
+          ],
+          "error_capture_difference_repeat_ci95": [
+            -0.199109,
+            0.059744
           ]
         },
         "margin_plus_disagreement": {
@@ -771,6 +1401,10 @@
           "error_capture_difference_ci95": [
             -0.028607,
             0.077827
+          ],
+          "error_capture_difference_repeat_ci95": [
+            -0.021036,
+            0.054369
           ]
         },
         "margin_plus_ood": {
@@ -783,6 +1417,10 @@
           "error_capture_difference_ci95": [
             -0.474458,
             -0.184363
+          ],
+          "error_capture_difference_repeat_ci95": [
+            -0.465289,
+            -0.207092
           ]
         }
       },
@@ -790,6 +1428,73 @@
       "dataset": "wisconsin_breast_cancer",
       "decision_threshold": 0.5,
       "description": "569 real diagnostic records packaged with scikit-learn",
+      "exploratory_vs_confidence_only": {
+        "learned_router": {
+          "aurc_difference": -0.000613,
+          "error_capture_difference": 0.014286,
+          "error_capture_difference_repeat_ci95": [
+            -0.018031,
+            0.046602
+          ],
+          "error_capture_mean": 0.861429
+        },
+        "ood_gate_then_confidence": {
+          "aurc_difference": 0.002711,
+          "error_capture_difference": -0.055556,
+          "error_capture_difference_repeat_ci95": [
+            -0.141408,
+            0.030297
+          ],
+          "error_capture_mean": 0.791587
+        }
+      },
+      "imperfect_reviewer": [
+        {
+          "confidence_only": 0.007018,
+          "detection": 1.0,
+          "false_overturn": 0.0,
+          "governance_composite": 0.011404,
+          "learned_router": 0.00614,
+          "no_review": 0.052632,
+          "ood_gate_then_confidence": 0.009649
+        },
+        {
+          "confidence_only": 0.01614,
+          "detection": 0.8,
+          "false_overturn": 0.0,
+          "governance_composite": 0.019649,
+          "learned_router": 0.015439,
+          "no_review": 0.052632,
+          "ood_gate_then_confidence": 0.018246
+        },
+        {
+          "confidence_only": 0.025263,
+          "detection": 0.6,
+          "false_overturn": 0.0,
+          "governance_composite": 0.027895,
+          "learned_router": 0.024737,
+          "no_review": 0.052632,
+          "ood_gate_then_confidence": 0.026842
+        },
+        {
+          "confidence_only": 0.031754,
+          "detection": 0.8,
+          "false_overturn": 0.1,
+          "governance_composite": 0.035702,
+          "learned_router": 0.030965,
+          "no_review": 0.052632,
+          "ood_gate_then_confidence": 0.034123
+        },
+        {
+          "confidence_only": 0.040877,
+          "detection": 0.6,
+          "false_overturn": 0.1,
+          "governance_composite": 0.043947,
+          "learned_router": 0.040263,
+          "no_review": 0.052632,
+          "ood_gate_then_confidence": 0.042719
+        }
+      ],
       "mean_test_balanced_accuracy": 0.942854,
       "mean_test_error_rate": 0.052632,
       "repeats": 10,
@@ -881,6 +1586,10 @@
           "error_capture_difference_ci95": [
             -0.347279,
             -0.165513
+          ],
+          "error_capture_difference_repeat_ci95": [
+            -0.367738,
+            -0.138624
           ]
         },
         "margin_plus_disagreement": {
@@ -893,6 +1602,10 @@
           "error_capture_difference_ci95": [
             -0.042857,
             0.026793
+          ],
+          "error_capture_difference_repeat_ci95": [
+            -0.025094,
+            0.009709
           ]
         },
         "margin_plus_ood": {
@@ -905,6 +1618,10 @@
           "error_capture_difference_ci95": [
             -0.541801,
             -0.347411
+          ],
+          "error_capture_difference_repeat_ci95": [
+            -0.590489,
+            -0.305787
           ]
         }
       },
@@ -912,6 +1629,73 @@
       "dataset": "wisconsin_breast_cancer",
       "decision_threshold": 0.5,
       "description": "569 real diagnostic records packaged with scikit-learn",
+      "exploratory_vs_confidence_only": {
+        "learned_router": {
+          "aurc_difference": 0.000431,
+          "error_capture_difference": -0.012692,
+          "error_capture_difference_repeat_ci95": [
+            -0.032365,
+            0.00698
+          ],
+          "error_capture_mean": 0.878053
+        },
+        "ood_gate_then_confidence": {
+          "aurc_difference": 0.018549,
+          "error_capture_difference": -0.592421,
+          "error_capture_difference_repeat_ci95": [
+            -0.733573,
+            -0.451268
+          ],
+          "error_capture_mean": 0.298324
+        }
+      },
+      "imperfect_reviewer": [
+        {
+          "confidence_only": 0.004196,
+          "detection": 1.0,
+          "false_overturn": 0.0,
+          "governance_composite": 0.015035,
+          "learned_router": 0.004895,
+          "no_review": 0.042308,
+          "ood_gate_then_confidence": 0.02972
+        },
+        {
+          "confidence_only": 0.011818,
+          "detection": 0.8,
+          "false_overturn": 0.0,
+          "governance_composite": 0.02049,
+          "learned_router": 0.012378,
+          "no_review": 0.042308,
+          "ood_gate_then_confidence": 0.032238
+        },
+        {
+          "confidence_only": 0.019441,
+          "detection": 0.6,
+          "false_overturn": 0.0,
+          "governance_composite": 0.025944,
+          "learned_router": 0.01986,
+          "no_review": 0.042308,
+          "ood_gate_then_confidence": 0.034755
+        },
+        {
+          "confidence_only": 0.027937,
+          "detection": 0.8,
+          "false_overturn": 0.1,
+          "governance_composite": 0.037692,
+          "learned_router": 0.028566,
+          "no_review": 0.042308,
+          "ood_gate_then_confidence": 0.050909
+        },
+        {
+          "confidence_only": 0.035559,
+          "detection": 0.6,
+          "false_overturn": 0.1,
+          "governance_composite": 0.043147,
+          "learned_router": 0.036049,
+          "no_review": 0.042308,
+          "ood_gate_then_confidence": 0.053427
+        }
+      ],
       "mean_test_balanced_accuracy": 0.9614,
       "mean_test_error_rate": 0.042308,
       "repeats": 10,
@@ -1003,6 +1787,10 @@
           "error_capture_difference_ci95": [
             -0.282165,
             0.042862
+          ],
+          "error_capture_difference_repeat_ci95": [
+            -0.317006,
+            0.071335
           ]
         },
         "margin_plus_disagreement": {
@@ -1015,6 +1803,10 @@
           "error_capture_difference_ci95": [
             -0.056163,
             0.125962
+          ],
+          "error_capture_difference_repeat_ci95": [
+            -0.02827,
+            0.11366
           ]
         },
         "margin_plus_ood": {
@@ -1027,6 +1819,10 @@
           "error_capture_difference_ci95": [
             -0.439263,
             -0.091784
+          ],
+          "error_capture_difference_repeat_ci95": [
+            -0.385901,
+            -0.111667
           ]
         }
       },
@@ -1034,6 +1830,73 @@
       "dataset": "wisconsin_breast_cancer",
       "decision_threshold": 0.5,
       "description": "569 real diagnostic records packaged with scikit-learn",
+      "exploratory_vs_confidence_only": {
+        "learned_router": {
+          "aurc_difference": 5.2e-05,
+          "error_capture_difference": 0.013925,
+          "error_capture_difference_repeat_ci95": [
+            -0.056515,
+            0.084365
+          ],
+          "error_capture_mean": 0.75412
+        },
+        "ood_gate_then_confidence": {
+          "aurc_difference": 0.00432,
+          "error_capture_difference": -0.151631,
+          "error_capture_difference_repeat_ci95": [
+            -0.262243,
+            -0.041018
+          ],
+          "error_capture_mean": 0.588564
+        }
+      },
+      "imperfect_reviewer": [
+        {
+          "confidence_only": 0.015789,
+          "detection": 1.0,
+          "false_overturn": 0.0,
+          "governance_composite": 0.023684,
+          "learned_router": 0.014912,
+          "no_review": 0.060526,
+          "ood_gate_then_confidence": 0.024561
+        },
+        {
+          "confidence_only": 0.024737,
+          "detection": 0.8,
+          "false_overturn": 0.0,
+          "governance_composite": 0.031053,
+          "learned_router": 0.024035,
+          "no_review": 0.060526,
+          "ood_gate_then_confidence": 0.031754
+        },
+        {
+          "confidence_only": 0.033684,
+          "detection": 0.6,
+          "false_overturn": 0.0,
+          "governance_composite": 0.038421,
+          "learned_router": 0.033158,
+          "no_review": 0.060526,
+          "ood_gate_then_confidence": 0.038947
+        },
+        {
+          "confidence_only": 0.040439,
+          "detection": 0.8,
+          "false_overturn": 0.1,
+          "governance_composite": 0.047544,
+          "learned_router": 0.039649,
+          "no_review": 0.060526,
+          "ood_gate_then_confidence": 0.048333
+        },
+        {
+          "confidence_only": 0.049386,
+          "detection": 0.6,
+          "false_overturn": 0.1,
+          "governance_composite": 0.054912,
+          "learned_router": 0.048772,
+          "no_review": 0.060526,
+          "ood_gate_then_confidence": 0.055526
+        }
+      ],
       "mean_test_balanced_accuracy": 0.936087,
       "mean_test_error_rate": 0.060526,
       "repeats": 10,
@@ -1119,7 +1982,7 @@
     0.2,
     0.3
   ],
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "scope": "Retrospective routing evaluation under declared conditions; assumes a reviewer would recognise every routed error. Not evidence of human reviewer performance or suitability for real decisions.",
   "signal_weights": {
     "governance_composite": {

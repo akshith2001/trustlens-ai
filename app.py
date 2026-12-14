@@ -143,8 +143,9 @@ with routing:
     st.info(
         "Not supported. Blending OOD and model-disagreement scores with the "
         "threshold margin caught fewer errors than confidence alone in most "
-        "settings. TrustLens therefore ranks records by calibrated confidence "
-        "and keeps drift/OOD as separate gates."
+        "settings. A learned combination only matched confidence, and an "
+        "OOD-first gate caught fewer errors. Calibrated confidence should decide "
+        "how the review budget is spent."
     )
     st.image(
         str(ROOT / "figures" / "routing_error_capture.png"),
