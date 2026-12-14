@@ -2,6 +2,47 @@
 
 All notable research-software changes are documented here.
 
+## 0.5.0 - 2026-12-14
+
+### Added
+
+- `trustlens-routing-experiment`: a direct test of the headline research
+  question. It compares confidence-only review with margin + OOD,
+  margin + disagreement and an equal-weight governance composite, against
+  random and oracle references. It uses error capture at 10/20/30% review
+  budgets, the area under the risk-coverage curve, ten repeated splits and
+  paired bootstrap 95% intervals, across in-distribution, covariate-shift and
+  measurement-noise conditions.
+- Versioned evidence: `results/routing_experiment.json`,
+  `reports/Routing_Experiment_Report.md` and
+  `figures/routing_error_capture.png`.
+- Dashboard tab presenting the routing evidence.
+- CI smoke test for the routing experiment.
+
+### Findings
+
+- The blended governance composite captured clearly fewer errors than
+  confidence-only review in 6 of 9 cells and was never clearly better. The
+  hypothesis that blending reliability signals improves error routing is not
+  supported. Drift/OOD remain separate gates rather than routing scores.
+
+### Fixed
+
+- The benchmark CLI test no longer downloads the dataset, so the test suite
+  runs offline.
+- Tests import `scripts` through pytest's configured `pythonpath` rather than
+  relying on the working directory.
+- The container image now includes `figures/`, which the dashboard needs to
+  display its result charts.
+
+### Limitations
+
+- The routing experiment has not yet been run on South German Credit in this
+  release, because the archive could not be fetched in the build environment.
+  It is reproducible with `--include-credit`.
+- Error capture assumes reviewers recognise routed errors; the human-factors
+  pilot remains unrun.
+
 ## 0.4.0 - 2026-08-26
 
 ### Added

@@ -1,8 +1,11 @@
 # TrustLens AI model card
 
-> Release 0.4.0 adds independent credit-domain reference validation and an
-> authenticated governance API. Neither extends the model's intended use or
-> establishes that it is suitable for lending decisions.
+> Release 0.5.0 adds a preregistered-style routing experiment testing whether
+> blended reliability signals find model errors better than confidence alone.
+> They did not; confidence ranking with separate drift/OOD gates is retained.
+> Release 0.4.0 added independent credit-domain reference validation and an
+> authenticated governance API. None of these extends the model's intended use
+> or establishes that it is suitable for lending decisions.
 
 ## Model details
 

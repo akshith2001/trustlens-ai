@@ -96,6 +96,14 @@ machine-readable results are stored in `results/error_analysis.json`.
 - Removing the ambiguous personal-status/sex field and the foreign-worker field
   retained nearly all cross-validated performance.
 
+## Governance routing experiment (v0.5.0)
+
+A separate, retrospective experiment tested whether blended reliability signals
+route errors to review better than confidence alone. They did not: the
+equal-weight composite captured clearly fewer errors in 6 of 9 dataset-condition
+cells and was never clearly better. This experiment does not reopen the locked
+holdout. See [`reports/Routing_Experiment_Report.md`](../reports/Routing_Experiment_Report.md).
+
 ## Interpretation limits
 
 - The source data are from 1973--1975 and are not representative of current

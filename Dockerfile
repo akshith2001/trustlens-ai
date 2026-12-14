@@ -9,6 +9,7 @@ COPY pyproject.toml README.md ./
 COPY src ./src
 COPY app.py MODEL_CARD.md ./
 COPY results ./results
+COPY figures ./figures
 RUN python -m pip install --upgrade pip && python -m pip install .
 
 RUN useradd --create-home --uid 10001 trustlens

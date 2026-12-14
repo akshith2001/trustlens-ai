@@ -25,6 +25,7 @@ def test_benchmark_cli_writes_payload(tmp_path, monkeypatch) -> None:
     output = tmp_path / "benchmark.json"
     payload = {"candidate_ranking": []}
     result = SimpleNamespace(to_dict=lambda: payload)
+    monkeypatch.setattr(benchmark, "load_credit_dataset", lambda: object())
     monkeypatch.setattr(benchmark, "run_development_benchmark", lambda *_, **__: result)
     monkeypatch.setattr(
         sys, "argv", ["benchmark", "--folds", "2", "--output", str(output)]
