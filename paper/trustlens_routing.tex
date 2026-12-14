@@ -1,0 +1,306 @@
+\documentclass[10pt]{article}
+% Generic workshop layout. Before submitting, move the body into the venue's
+% official template and set \anonymoustrue for double-blind review.
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\graphicspath{{../figures/}}
+
+\newif\ifanonymous
+\anonymousfalse
+
+\title{When Is Confidence Enough?\\[2pt]
+\large Capacity-Dependent Routing of Model Errors to Human Review}
+
+\ifanonymous
+  \author{Anonymous authors}
+\else
+  \author{Akshith Moharampudi\\
+  Independent researcher, London, United Kingdom\\
+  ORCID: 0009-0009-3177-8492}
+\fi
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Human-in-the-loop systems often send a fixed share of model outputs to human
+review. A common proposal is to choose those cases with several reliability
+signals, such as out-of-distribution (OOD) scores and model disagreement,
+rather than with the model's confidence alone. We test this proposal in four
+studies of review routing, three of them preregistered, across synthetic and
+real datasets, three distribution conditions and two model-capacity ladders.
+Blending signals with equal weights caught fewer errors than confidence in 6 of
+9 settings and never caught more. Sending OOD records to review first was worse
+than confidence in 23 of 25 preregistered settings. The value of extra signals
+depends on model capacity. A learned combination of signals beat confidence in
+8 of 9 settings for depth-1 random forests and in none for unrestricted
+forests, and its gain fell with capacity in 9 of 9 groups. The pattern
+replicated for gradient boosting. A misfit gap computed only from calibration
+data predicted when extra signals help (Spearman $\rho = +0.62$,
+$p = 0.0001$). An adaptive router that chooses between confidence and the
+learned combination using calibration data alone was never clearly worse than
+confidence in 59 preregistered settings. It kept 12 of the learned router's 13
+clear wins and none of its 7 clear losses. Calibrated confidence is therefore
+enough for flexible models but not for the constrained models that high-stakes
+settings often prefer.
+\end{abstract}
+
+\section{Introduction}
+
+Many deployed classifiers do not act alone. A share of their outputs, set by
+reviewer capacity, is sent to a person, and the rest is processed with
+monitoring. Which cases should use that budget? The standard answer, from
+selective classification~\cite{chow1970optimum,elyaniv2010foundations,geifman2017selective},
+is to review the cases the model is least confident about. Governance
+frameworks often go further and suggest combining confidence with other
+reliability evidence: whether an input resembles the training data, whether
+several models agree, or whether the population has shifted.
+
+This paper asks whether that extra evidence actually helps a fixed review
+budget find more model errors. The question came from a governance prototype,
+TrustLens, whose stated research question was whether such a layer identifies
+unreliable outputs better than confidence alone. The prototype had implemented
+the layer but never tested it. We report the tests, including results that
+contradicted the original hypothesis, and we show how each finding was
+followed by a preregistered test on data that had not shaped it.
+
+Our contributions are:
+\begin{itemize}
+  \item a direct test of blended reliability signals against confidence-only
+        review, with a negative primary result (\S\ref{sec:study1});
+  \item a preregistered confirmation showing that the answer depends on the
+        primary model, and that OOD-first review is consistently harmful
+        (\S\ref{sec:study2});
+  \item two preregistered capacity studies showing that the value of extra
+        signals falls with model capacity, together with a calibration-only
+        misfit measure that predicts it (\S\ref{sec:study3}--\ref{sec:study4});
+  \item an adaptive routing policy that captures the gains without measurable
+        harm (\S\ref{sec:study4}).
+\end{itemize}
+All code, preregistrations and results are public; each preregistration is
+committed to version control before its results.
+
+\section{Related work}
+
+\textbf{Selective prediction and deferral.} Chow's reject option~\cite{chow1970optimum}
+and its successors~\cite{elyaniv2010foundations,geifman2017selective} accept
+the most confident predictions and abstain on the rest. Learning to defer
+trains a model to decide when a human should act~\cite{madras2018predict,mozannar2020consistent}.
+We study the simpler, widely deployed setting of a fixed review budget, and ask
+which ranking signal should fill it.
+
+\textbf{Uncertainty beyond confidence.} Softmax confidence is a strong baseline
+for detecting misclassification~\cite{hendrycks2017baseline}, but trust
+scores~\cite{jiang2018trust}, ensembles~\cite{lakshminarayanan2017simple} and
+OOD detectors such as Isolation Forest~\cite{liu2008isolation} have been
+proposed as complements. Uncertainty quality is known to degrade under
+shift~\cite{ovadia2019trust}. We compare these signals directly as review
+routers, at matched budgets, across model capacities.
+
+\textbf{Human--AI teams and interpretable models.} Team performance depends on
+when people are asked to intervene~\cite{bansal2021whole}. High-stakes settings
+are often advised to prefer interpretable models~\cite{rudin2019stop}, which
+makes the behaviour of routing signals for constrained models practically
+important.
+
+\section{Setup}
+\label{sec:setup}
+
+\textbf{Routing and outcome.} For a test batch, a router assigns each record a
+score; the top 20\% are sent to review. Our primary outcome is \emph{error
+capture}: the share of all model errors at the decision threshold that are
+sent to review. Higher is better, random routing captures about 20\%, and an
+oracle captures up to 100\%. Every router reviews the same number of records,
+so the error rate after review is lowest for the router that captures the most
+errors, at any reviewer detection or false-overturn rate. We confirmed this
+with a sensitivity analysis.
+
+\textbf{Signals.} \emph{Margin} is the distance between the primary model's
+probability and the threshold. \emph{OOD} is the Isolation Forest anomaly
+score on standardised features. \emph{Disagreement} is the standard deviation
+of the probabilities of three fixed models (logistic regression, random forest
+and gradient boosting). Each signal is converted to a percentile against a
+calibration split that is never used for fitting or testing.
+
+\textbf{Routers.} \emph{Confidence} ranks by margin. The \emph{composite}
+averages the three percentiles with equal weights. The \emph{OOD gate} reviews
+records above the 95th OOD percentile first and fills the remaining budget by
+confidence. The \emph{learned router} is a logistic regression fitted on the
+calibration split to predict the primary model's errors from the three
+percentiles. The \emph{adaptive router} halves the calibration split, compares
+the learned router with confidence by error capture on each half in turn, and
+uses the learned router on the test split only if it won on average.
+
+\textbf{Conditions and data.} Each study uses three conditions:
+in-distribution random splits; covariate shift, where the model trains on the
+lower 75\% of the first principal component and is tested on a half-shifted
+mix; and measurement noise, with Gaussian noise of 0.5 training standard
+deviations added to test features. Datasets are synthetic tasks with
+controlled imbalance and cluster structure, plus the Wisconsin breast-cancer
+and handwritten-digits data. Each study uses new seeds; Studies~2--4 use
+datasets or tasks not used before. Intervals are 95\% across 8--10 repeated
+splits. A cell is \emph{eligible} for preregistered verdicts if the model makes
+at least 20 test errors per repeat.
+
+\section{Results}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Study & Design & Key result & Status \\
+\midrule
+1 & Composite vs confidence, 9 cells & Worse in 6, never better & Declared in advance \\
+2 & Unseen data, 3 primary models & OOD gate worse in 23 of 25 & Preregistered \\
+3 & Forest depth 1--$\infty$, 52 cells & Gain falls with depth in 9 of 9 groups & Preregistered, 3 of 4 confirmed \\
+4 & Boosting ladder, misfit, adaptive & Adaptive never worse in 59 cells & Preregistered, 3 of 4 confirmed \\
+\bottomrule
+\end{tabular}
+\caption{Overview of the four routing studies.}
+\label{tab:overview}
+\end{table}
+
+\subsection{Study 1: blending signals does not beat confidence}
+\label{sec:study1}
+
+With a sigmoid-calibrated random forest as the primary model, the equal-weight
+composite captured clearly fewer errors than confidence in 6 of 9
+dataset-condition cells and showed no clear difference in 3 (paired bootstrap
+intervals). On a credit-like synthetic task it captured 31\% of errors at a
+20\% budget against 50\% for confidence. The gap narrowed under covariate
+shift, where unusual records begin to coincide with errors. OOD and
+disagreement scores measure how \emph{unusual} a record is, not how likely the
+model is to be \emph{wrong}, and averaging them with the margin dilutes the
+strongest error signal. Exploratory follow-ups found that the learned router
+matched confidence but never beat it, and that the OOD gate was worse in 7 of
+9 cells.
+
+\subsection{Study 2: the answer depends on the model}
+\label{sec:study2}
+
+To test the exploratory findings, we preregistered four hypotheses on three
+unseen datasets and three primary models: a calibrated forest, uncalibrated
+gradient boosting and logistic regression. Under the preregistered rules, none
+was confirmed as stated, but the results divided cleanly by model
+(Table~\ref{tab:confirmation}). For the two flexible models, confidence
+remained the best router. For logistic regression, which is misspecified on
+the nonlinear tasks, the learned router beat confidence in 7 of 9 eligible
+cells, by up to 24 percentage points. The OOD gate was clearly worse in 23 of 25
+eligible cells across all models, making it the most robust finding.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Primary model & Composite & OOD gate & Learned router \\
+\midrule
+Calibrated random forest & 7 worse / 0 better (8) & 8 / 0 (8) & 2 / 0 (8) \\
+Gradient boosting & 8 / 0 (8) & 8 / 0 (8) & 2 / 0 (8) \\
+Logistic regression & 0 / 2 (9) & 7 / 2 (9) & 0 / \textbf{7} (9) \\
+\bottomrule
+\end{tabular}
+\caption{Study 2: eligible cells in which each router was clearly worse or
+clearly better than confidence (number of eligible cells in brackets).}
+\label{tab:confirmation}
+\end{table}
+
+\subsection{Study 3: the value of extra signals falls with capacity}
+\label{sec:study3}
+
+The model-dependent pattern was formed after Study~2, so we tested it in its
+own preregistration. A calibrated random forest was run at maximum depths 1, 2,
+4, 8 and unlimited on two unseen synthetic datasets and the digits data, with
+logistic regression as an off-ladder reference. The learned router's gain over
+confidence fell with depth in 9 of 9 dataset-condition groups (one-sided sign
+test $p = 0.002$; Figure~\ref{fig:capacity}). At depth 1 it beat confidence in
+8 of 9 eligible cells. At unlimited depth it never did, and it was clearly
+worse in 2 of 8, so extra signals can harm a strong model's routing. A fourth
+hypothesis, that gain grows as balanced accuracy falls, was not confirmed
+($\rho = -0.11$, $p = 0.22$). Accuracy mixes task difficulty with model fit; on
+digits, logistic regression is accurate yet gains the most.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{capacity_gain.png}
+\caption{Study 3: gain of the learned router over confidence-only review in
+error capture at a 20\% budget, by forest depth, with 95\% intervals across 10
+repeats. The gain falls with depth in every dataset and condition.}
+\label{fig:capacity}
+\end{figure}
+
+\subsection{Study 4: generalisation, a fit measure and a safe policy}
+\label{sec:study4}
+
+A third preregistration tested a second model family, a better measure of fit
+and a routing policy. Along a gradient-boosting capacity ladder, the learned
+router's gain fell with capacity in 7 of 8 groups ($p = 0.035$). We defined the
+\emph{misfit gap} as the primary model's Brier score on the calibration split
+minus the lowest Brier score among the three fixed reference models; it uses no
+test data. The misfit gap predicted the learned router's gain across 59
+eligible cells ($\rho = +0.62$, permutation $p = 0.0001$), and the correlation
+was positive within all three datasets (+0.70, +0.65 and +0.28).
+
+The adaptive router was never clearly worse than confidence in 59 eligible
+cells. It was clearly better in 12 (20\%), short of the preregistered 25\%
+threshold. A descriptive breakdown explains the miss. The learned router was
+clearly better than confidence in 13 cells and clearly worse in 7; the adaptive
+policy kept 12 of the wins and none of the losses, and its mean gain (+0.023)
+exceeded the learned router's (+0.018). Most cells use flexible models, where
+there is no gain to capture, so the 25\% threshold was too high for a policy
+designed to act only where it helps.
+
+\section{Discussion}
+
+\textbf{Implications.} For flexible, well-fitted models, calibrated confidence
+is a sufficient guide to where a review budget should go; combining it with
+unusualness signals spends review capacity on records the model usually gets
+right. For constrained models, which high-stakes guidance often
+favours~\cite{rudin2019stop}, confidence misses error information that
+disagreement with more flexible models can recover. Because the misfit gap and
+the adaptive choice need only calibration data, a deployment can decide which
+regime it is in before routing live cases. Individual OOD flags should not draw
+on the review budget. If they are kept, for example for accountability on
+unsupported inputs, they need separate capacity and their own justification.
+
+\textbf{Limitations.} The evidence is retrospective and mostly synthetic,
+supplemented by two small packaged datasets. A credit-domain test of the
+capacity effect on FICO HELOC data has been preregistered and runs in
+continuous integration, but is not reported here. Error capture measures where
+errors are routed, not whether reviewers correct them; a three-arm
+human-factors pilot is prepared but not yet run. Capacity was varied only
+through depth and boosting rounds, with one learned-router form. Several
+explanations in this paper were formed after a study was run. We have labelled
+each one, and the main ones were then tested in later preregistered studies.
+
+\section{Conclusion}
+
+We set out to show that governance signals find model errors better than
+confidence. In general they do not. They do help when the model is
+constrained, the size of that help can be predicted from calibration data, and
+a simple adaptive policy captures it without measurable harm. Testing a
+system's own claims, and reporting when they fail, sharpened the result into
+one that is more useful than the original hypothesis.
+
+\paragraph{Code and data availability.}
+\ifanonymous
+Code, preregistrations and results will be released on acceptance.
+\else
+Code, preregistrations, results and one command per study are at
+\url{https://github.com/akshith2001/trustlens-ai}.
+\fi
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}
