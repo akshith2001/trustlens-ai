@@ -2,6 +2,29 @@
 
 All notable research-software changes are documented here.
 
+## 0.7.0 - 2026-12-14
+
+### Added
+
+- Preregistered capacity study (`trustlens-capacity-study`). A calibrated
+  forest is run at depths 1, 2, 4, 8 and unlimited, with logistic regression
+  as a reference, on unseen data and new seeds; see
+  `docs/preregistration_capacity.md`.
+- `forest_depth_*` primary models and recorded primary-model balanced accuracy
+  per cell.
+- Updated research report (v0.7.0) covering external validation and all three
+  routing studies, with three figures, and an updated one-page supervisor
+  summary.
+- The PDF builder now embeds every figure in the document rather than a single
+  hard-coded image.
+
+### Findings
+
+- C1, C3 and C4 confirmed: learned-router gain fell with depth in 9 of 9
+  groups, beat confidence in 8 of 9 depth-1 cells and in 0 of 8
+  unlimited-depth cells. C2, using balanced accuracy as the measure of fit,
+  was not confirmed.
+
 ## 0.6.0 - 2026-12-14
 
 ### Added

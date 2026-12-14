@@ -74,9 +74,13 @@ A preregistered confirmation on unseen data
 ([`Confirmation_Study_Report.md`](../reports/Confirmation_Study_Report.md)) found
 that the answer depends on the primary model. Confidence suffices for flexible
 models, but a learned router beat it in 7 of 9 cells for logistic regression.
-A new research question follows: **does the value of extra reliability signals
-grow as model capacity or fit falls?** This is directly relevant to regulated
-settings that favour simple, interpretable models.
+A new research question followed: **does the value of extra reliability
+signals grow as model capacity falls?** A preregistered capacity study
+([`Capacity_Study_Report.md`](../reports/Capacity_Study_Report.md)) confirmed it
+for capacity: the learned router's gain fell with forest depth in all 9 groups.
+It was not confirmed for raw accuracy as the measure of fit. The next question
+is whether capacity-dependent routing holds on real credit data. That matters
+directly for regulated settings that favour simple, interpretable models.
 
 ## Proposed study
 

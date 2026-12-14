@@ -7,12 +7,12 @@
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22664688.svg)](https://doi.org/10.5281/zenodo.22664688)
 
-Version 0.6.0 · Python 3.11+
+Version 0.7.0 · Python 3.11+
 
 **Live research dashboard:**
 [trustlens-governance-ai.streamlit.app](https://trustlens-governance-ai.streamlit.app/)
 
-**Research report:**
+**Research report (updated for v0.7.0):**
 [TrustLens AI: Human-Governed Machine Learning for Reliability-Aware Risk Classification](reports/TrustLens_AI_Research_Report.pdf)
 
 **Archived preprint:**
@@ -42,10 +42,11 @@ will evaluate computer-vision anomaly detection.
 | Evidence | Published result |
 |---|---|
 | Research-question test | Blending uncertainty, OOD and disagreement caught **fewer** errors than confidence alone in 6 of 9 cells. A preregistered confirmation on unseen data showed the answer depends on the model: confidence is enough for strong models, but a learned router beat it in 7 of 9 cells for logistic regression |
+| Capacity test (preregistered) | Confirmed 3 of 4 hypotheses: the benefit of extra signals falls as model capacity rises. A learned router beat confidence in 8 of 9 cells for depth-1 forests and in none for unrestricted forests |
 | Most robust finding | An OOD-first review gate caught clearly fewer errors than confidence in 23 of 25 confirmation cells |
 | Independent credit-domain validation | 9,871 FICO HELOC records; approximately 0.73 balanced accuracy and 0.80 ROC AUC |
 | Locked historical holdout | 0.833 higher-risk recall; weighted error cost reduced from 300 to 123, with 73 false positives |
-| Verification | 115 automated tests; at least 90% statement coverage enforced in CI; Tests, CodeQL and container CI |
+| Verification | 120 automated tests; at least 90% statement coverage enforced in CI; Tests, CodeQL and container CI |
 | Governance | Authenticated API, governed thresholds, drift/OOD screening, human-review rules and chained audit records |
 | Human factors | 15 synthetic vignettes, a three-arm pilot design with an answer-leak fix, an offline survey and an aggregate-only analysis tool; no participants yet |
 | Reproducibility | Versioned benchmark artifacts, dataset checksums, model registry, experiment ledger, SBOM and citation metadata |
@@ -138,6 +139,31 @@ the most robust finding: individual OOD flags should not consume the review
 budget. See
 [`reports/Confirmation_Study_Report.md`](reports/Confirmation_Study_Report.md)
 and reproduce with `trustlens-confirmation-study`.
+
+### Preregistered capacity test (v0.7.0)
+
+The conditional claim was then tested directly. A calibrated random forest was
+run at depths 1, 2, 4, 8 and unlimited on two unseen synthetic datasets and the
+digits data, using new seeds. The [preregistration](docs/preregistration_capacity.md)
+was committed before the run.
+
+![Learned-router gain by forest depth](figures/capacity_gain.png)
+
+| Hypothesis | Result |
+|---|---|
+| C1. Gain falls as depth rises | **Confirmed.** Negative trend in 9 of 9 groups (sign test p = 0.002) |
+| C2. Gain is larger when balanced accuracy is lower | Not confirmed (ρ = −0.11, p = 0.22) |
+| C3. At depth 1, the learned router beats confidence | **Confirmed.** 8 of 9 cells |
+| C4. At unlimited depth, it does not | **Confirmed.** 0 of 8 cells, and clearly worse in 2 |
+
+Raw accuracy is not the right measure of fit. On digits, logistic regression is
+accurate but still gains the most from extra signals. Structural capacity
+relative to the task appears to be what matters. The resulting policy
+proposal is to rank by calibrated confidence for flexible models and add a
+learned combination of reliability signals for constrained or interpretable
+ones. See
+[`reports/Capacity_Study_Report.md`](reports/Capacity_Study_Report.md) and
+reproduce with `trustlens-capacity-study`.
 
 The locked governance rules are unchanged until new development evidence
 supports a change. Each limitation of the original experiment and how it was
@@ -302,7 +328,7 @@ recorded in [`CHANGELOG.md`](CHANGELOG.md). TrustLens AI is available under the
 | Limitation | Status |
 |---|---|
 | Routing evidence on real credit data | Runs in CI on South German Credit and is uploaded as a build artifact |
-| Exploratory findings unconfirmed | Tested in a preregistered study. The OOD-gate finding replicated; the model-dependent claim needs its own test |
+| Exploratory findings unconfirmed | Tested in two preregistered studies. The OOD-gate finding replicated, and the capacity dependence was confirmed |
 | One primary model | Three model families now tested |
 | Human factors untested | Answer leak in the contract arm fixed before data collection. Offline survey and aggregate-only analysis are ready; participants still needed |
 | Reviewer behaviour simulated | Sensitivity analysis only, until the pilot runs |
@@ -333,8 +359,10 @@ real lending, employment, legal, medical, or security decisions.
   artifact).
 - Completed: preregistered confirmation on unseen data and three model
   families; pilot answer-leak fix, offline survey and aggregate-only analysis.
-- Next: run the usability pilot, preregister a model-capacity test of the
-  conditional routing claim, a separate review capacity for OOD flags in the
+- Completed: preregistered capacity test (3 of 4 hypotheses confirmed), and an
+  updated research report and supervisor summary.
+- Next: run the usability pilot, test capacity-dependent routing on real credit
+  data, a separate review capacity for OOD flags in the
   next locked release, prospective contemporary credit validation, external telemetry/alert
   delivery, managed identity/secrets, an independently reviewed human-factors
   pilot and computer-vision anomaly detection.

@@ -130,8 +130,8 @@ def build_docx():
 
     metrics = doc.add_table(rows=2, cols=5)
     set_table_geometry(metrics, [1.4] * 5)
-    headers = ("Balanced accuracy", "Higher-risk recall", "Precision", "Weighted cost", "Automated tests")
-    values = ("0.656", "0.833", "0.407", "123 vs 300", "Passing suite")
+    headers = ("Higher-risk recall", "Weighted cost", "Routing studies", "Preregistered", "Automated tests")
+    values = ("0.833", "123 vs 300", "3", "2 of 3", "120 passing")
     for i, value in enumerate(headers):
         metrics.cell(0, i).text = value
         shade(metrics.cell(0, i), NAVY)
@@ -144,14 +144,14 @@ def build_docx():
         for run in metrics.cell(1, i).paragraphs[0].runs:
             font(run, size=10, bold=True, color=NAVY)
 
-    add_heading(doc, "Governance and reliability evidence")
-    add_body(doc, "The prototype implements probability calibration, population-drift detection, individual out-of-distribution screening, local sensitivity explanations, subgroup diagnostics and pause-or-review rules. A 20% development review budget captured 23% of observed errors. Post-hoc 95% Wilson intervals report higher-risk recall as 0.720-0.907 and precision as 0.324-0.495.")
+    add_heading(doc, "Testing the research question")
+    add_body(doc, "Three routing studies, two of them preregistered, compared confidence-only review with routing that also uses out-of-distribution and model-disagreement signals. Blending the signals with equal weights caught fewer errors than confidence in 6 of 9 settings. A preregistered capacity test then confirmed a conditional answer: a learned combination beat confidence in 8 of 9 settings for depth-1 forests and in none for unrestricted forests, with the gain falling in all 9 groups. Sending out-of-distribution records to review first consistently caught fewer errors.")
 
     add_heading(doc, "Failure analysis and limitations")
-    add_body(doc, "The model produced 73 false positives and 10 false negatives. Error-slice diagnostics found sharply different failure rates across recorded checking-account-status codes, reinforcing the need for human review. These results are descriptive, not causal: the dataset is small, dates from 1973-1975, contains limited demographic information and has no external validation. TrustLens is an educational research prototype and must not make real lending or eligibility decisions.")
+    add_body(doc, "The model produced 73 false positives and 10 false negatives. Error-slice diagnostics found sharply different failure rates across recorded checking-account-status codes, reinforcing the need for human review. The dataset is small and dates from 1973-1975, fairness cannot be audited from its encoding, routing evidence is mostly synthetic, and the human-factors pilot is designed but not yet run. TrustLens is an educational research prototype and must not make real lending or eligibility decisions.")
 
     add_heading(doc, "Doctoral research direction")
-    add_body(doc, "A doctoral extension would test governance-aware model selection on contemporary multi-institutional data, evaluate selective prediction and abstention, study realistic temporal drift, and measure whether human reviewers can correct errors without automation bias. The broader goal is responsible AI that expands access to technology while making uncertainty and system limits visible.", after=5)
+    add_body(doc, "A doctoral extension would ask when a model's own confidence stops being a sufficient guide to where human attention is needed. This matters most for the simple, interpretable models that regulated settings prefer. It would be tested on contemporary credit data with realistic drift and with real reviewers, measuring error correction and automation bias. The broader goal is responsible AI that expands access to technology while making uncertainty and system limits visible.", after=5)
 
     links = doc.add_table(rows=2, cols=2)
     set_table_geometry(links, [1.4, 5.6])
@@ -170,7 +170,7 @@ def build_docx():
 
     footer = section.footer.paragraphs[0]
     footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    font(footer.add_run("Research portfolio summary | 22 August 2026"), size=8, color=GRAY)
+    font(footer.add_run("Research portfolio summary | v0.7.0 | 14 December 2026"), size=8, color=GRAY)
 
     doc.core_properties.title = "TrustLens AI One-Page Research Summary"
     doc.core_properties.author = "Akshith Moharampudi"
@@ -199,15 +199,15 @@ def build_pdf():
     callout.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,-1),colors.HexColor("#F4F6F9")),("BOX",(0,0),(-1,-1),.6,colors.HexColor("#9FB4CA")),("LEFTPADDING",(0,0),(-1,-1),7),("RIGHTPADDING",(0,0),(-1,-1),7),("TOPPADDING",(0,0),(-1,-1),6),("BOTTOMPADDING",(0,0),(-1,-1),6)]))
     story += [callout, Paragraph("Why this project matters", h), Paragraph("High-stakes models can appear confident while operating outside their evidence base. TrustLens treats uncertainty, monitoring and escalation as executable system behaviour rather than documentation added after model development.", body), Paragraph("Research design", h), Paragraph("The case study uses 1,000 historical South German Credit records. A stratified 20% test partition was reserved before development. Logistic regression, random forest and gradient-boosting candidates were evaluated with five-fold cross-validation, asymmetric error cost and calibration measures. The selected cost-sensitive random forest was sigmoid-calibrated, used a threshold fixed on development evidence and excluded two sensitive or ambiguous inputs. It was evaluated once on the untouched 200-record partition.", body)]
 
-    metrics_data = [[Paragraph(x, small_header) for x in ("Balanced accuracy", "Higher-risk recall", "Precision", "Weighted cost", "Automated tests")], [Paragraph(f"<b>{x}</b>", small) for x in ("0.656", "0.833", "0.407", "123 vs 300", "Passing suite")]]
+    metrics_data = [[Paragraph(x, small_header) for x in ("Higher-risk recall", "Weighted cost", "Routing studies", "Preregistered", "Automated tests")], [Paragraph(f"<b>{x}</b>", small) for x in ("0.833", "123 vs 300", "3", "2 of 3", "120 passing")]]
     metrics = Table(metrics_data, colWidths=[1.412*inch]*5)
     metrics.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#17365D")),("TEXTCOLOR",(0,0),(-1,0),colors.white),("BACKGROUND",(0,1),(-1,1),colors.HexColor("#E8EEF5")),("ALIGN",(0,0),(-1,-1),"CENTER"),("GRID",(0,0),(-1,-1),.4,colors.HexColor("#B9C2CE")),("TOPPADDING",(0,0),(-1,-1),4),("BOTTOMPADDING",(0,0),(-1,-1),4)]))
-    story += [metrics, Paragraph("Governance and reliability evidence", h), Paragraph("The prototype implements probability calibration, population-drift detection, individual out-of-distribution screening, local sensitivity explanations, subgroup diagnostics and pause-or-review rules. A 20% development review budget captured 23% of observed errors. Post-hoc 95% Wilson intervals report higher-risk recall as 0.720-0.907 and precision as 0.324-0.495.", body), Paragraph("Failure analysis and limitations", h), Paragraph("The model produced 73 false positives and 10 false negatives. Error-slice diagnostics found sharply different failure rates across recorded checking-account-status codes, reinforcing the need for human review. These results are descriptive, not causal: the dataset is small, dates from 1973-1975, contains limited demographic information and has no external validation. TrustLens is an educational research prototype and must not make real lending or eligibility decisions.", body), Paragraph("Doctoral research direction", h), Paragraph("A doctoral extension would test governance-aware model selection on contemporary multi-institutional data, evaluate selective prediction and abstention, study realistic temporal drift, and measure whether human reviewers can correct errors without automation bias. The broader goal is responsible AI that expands access to technology while making uncertainty and system limits visible.", body)]
+    story += [metrics, Paragraph("Testing the research question", h), Paragraph("Three routing studies, two of them preregistered, compared confidence-only review with routing that also uses out-of-distribution and model-disagreement signals. Blending the signals with equal weights caught fewer errors than confidence in 6 of 9 settings. A preregistered capacity test then confirmed a conditional answer: a learned combination beat confidence in 8 of 9 settings for depth-1 forests and in none for unrestricted forests, with the gain falling in all 9 groups. Sending out-of-distribution records to review first consistently caught fewer errors.", body), Paragraph("Failure analysis and limitations", h), Paragraph("The model produced 73 false positives and 10 false negatives. Error-slice diagnostics found sharply different failure rates across recorded checking-account-status codes, reinforcing the need for human review. The dataset is small and dates from 1973-1975, fairness cannot be audited from its encoding, routing evidence is mostly synthetic, and the human-factors pilot is designed but not yet run. TrustLens is an educational research prototype and must not make real lending or eligibility decisions.", body), Paragraph("Doctoral research direction", h), Paragraph("A doctoral extension would ask when a model's own confidence stops being a sufficient guide to where human attention is needed. This matters most for the simple, interpretable models that regulated settings prefer. It would be tested on contemporary credit data with realistic drift and with real reviewers, measuring error correction and automation bias. The broader goal is responsible AI that expands access to technology while making uncertainty and system limits visible.", body)]
 
     links_data = [[Paragraph("<b>Repository</b>", small), Paragraph("https://github.com/akshith2001/trustlens-ai", small)], [Paragraph("<b>Live dashboard</b>", small), Paragraph("https://trustlens-governance-ai.streamlit.app/", small)]]
     links = Table(links_data, colWidths=[1.3*inch,5.76*inch])
     links.setStyle(TableStyle([("BACKGROUND",(0,0),(0,-1),colors.HexColor("#E8EEF5")),("GRID",(0,0),(-1,-1),.4,colors.HexColor("#B9C2CE")),("LEFTPADDING",(0,0),(-1,-1),6),("RIGHTPADDING",(0,0),(-1,-1),6),("TOPPADDING",(0,0),(-1,-1),4),("BOTTOMPADDING",(0,0),(-1,-1),4)]))
-    story += [links, Spacer(1,4), Paragraph("Research portfolio summary | 22 August 2026", muted)]
+    story += [links, Spacer(1,4), Paragraph("Research portfolio summary | v0.7.0 | 14 December 2026", muted)]
     doc.build(story)
 
 

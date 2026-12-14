@@ -55,6 +55,22 @@ def has_drawing(paragraph):
     return bool(paragraph._p.xpath('.//w:drawing'))
 
 
+def drawing_image(paragraph, max_width=5.65 * inch):
+    """Return a reportlab Image for the first picture embedded in a paragraph."""
+
+    from io import BytesIO
+
+    from reportlab.lib.utils import ImageReader
+
+    blips = paragraph._p.xpath(".//a:blip/@r:embed")
+    if not blips:
+        return None
+    blob = paragraph.part.related_parts[blips[0]].blob
+    width, height = ImageReader(BytesIO(blob)).getSize()
+    scale = max_width / width
+    return Image(BytesIO(blob), width=max_width, height=height * scale)
+
+
 styles = getSampleStyleSheet()
 body = ParagraphStyle(
     "PaperBody", parent=styles["BodyText"], fontName="Helvetica", fontSize=9.6,
@@ -189,11 +205,12 @@ for block in iter_blocks(document):
     if has_page_break(block):
         story.append(PageBreak())
         continue
-    if has_drawing(block) and FIGURE.exists():
-        img = Image(str(FIGURE), width=5.65 * inch, height=3.04 * inch)
-        story.append(img)
-        figure_pending_caption = True
-        continue
+    if has_drawing(block):
+        img = drawing_image(block)
+        if img is not None:
+            story.append(img)
+            figure_pending_caption = True
+            continue
     if not text:
         story.append(Spacer(1, 5))
         continue
@@ -215,10 +232,10 @@ for block in iter_blocks(document):
         story.append(Paragraph(safe, bullet, bulletText="•"))
     elif style_name.startswith("List Number"):
         story.append(Paragraph(safe, bullet))
-    elif figure_pending_caption and text.startswith("Figure 1."):
+    elif figure_pending_caption and text.startswith("Figure "):
         story.append(Paragraph(safe, caption))
         figure_pending_caption = False
-    elif text.startswith("Table 1."):
+    elif text.startswith("Table ") and text[6:7].isdigit():
         story.append(Paragraph(safe, caption))
     else:
         story.append(Paragraph(safe, body))

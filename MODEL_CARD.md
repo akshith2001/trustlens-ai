@@ -1,6 +1,8 @@
 # TrustLens AI model card
 
-> Release 0.6.0 adds a preregistered confirmation study: confidence-only
+> Release 0.7.0 adds a preregistered capacity test confirming that extra
+> reliability signals help constrained models and not flexible ones.
+> Release 0.6.0 added a preregistered confirmation study: confidence-only
 > routing is best for strong models, but not for logistic regression.
 > Release 0.5.0 added a preregistered-style routing experiment testing whether
 > blended reliability signals find model errors better than confidence alone.

@@ -153,6 +153,15 @@ with routing:
         caption="Share of model errors sent to review, mean across datasets.",
         width="stretch",
     )
+    st.markdown("**Preregistered capacity test**")
+    st.image(
+        str(ROOT / "figures" / "capacity_gain.png"),
+        caption=(
+            "Extra signals help shallow forests and not deep ones: gain fell "
+            "with depth in 9 of 9 groups."
+        ),
+        width="stretch",
+    )
     budget_key = st.select_slider(
         "Review budget",
         options=["10pct", "20pct", "30pct"],
