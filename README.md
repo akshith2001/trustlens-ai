@@ -7,7 +7,7 @@
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22664688.svg)](https://doi.org/10.5281/zenodo.22664688)
 
-Version 0.4.0 · Python 3.11+
+Version 0.5.0 · Python 3.11+
 
 **Live research dashboard:**
 [trustlens-governance-ai.streamlit.app](https://trustlens-governance-ai.streamlit.app/)
@@ -20,6 +20,9 @@ Version 0.4.0 · Python 3.11+
 
 **One-page research summary:**
 [TrustLens AI supervisor brief](reports/TrustLens_AI_One_Page_Research_Summary.pdf)
+
+**Headline experiment (v0.5.0):**
+[Governance routing vs confidence-only review](reports/Routing_Experiment_Report.md)
 
 **Research agenda:**
 [`Evidence-Constrained Credit-Risk Decision Support Under Uncertainty`](docs/research_agenda.md)
@@ -38,9 +41,10 @@ will evaluate computer-vision anomaly detection.
 
 | Evidence | Published result |
 |---|---|
+| Research-question test | Blended uncertainty + OOD + disagreement routing caught **fewer** errors than confidence alone in 6 of 9 cells and was never better; confidence ranking with separate drift/OOD gates is kept |
 | Independent credit-domain validation | 9,871 FICO HELOC records; approximately 0.73 balanced accuracy and 0.80 ROC AUC |
 | Locked historical holdout | 0.833 higher-risk recall; weighted error cost reduced from 300 to 123, with 73 false positives |
-| Verification | 76 automated tests; 90.01% statement coverage; Tests, CodeQL and container CI |
+| Verification | 91 automated tests; at least 90% statement coverage enforced in CI; Tests, CodeQL and container CI |
 | Governance | Authenticated API, governed thresholds, drift/OOD screening, human-review rules and chained audit records |
 | Human factors | 15 synthetic vignettes and a preregistered three-arm pilot design; study prepared, not yet run |
 | Reproducibility | Versioned benchmark artifacts, dataset checksums, model registry, experiment ledger, SBOM and citation metadata |
@@ -74,6 +78,32 @@ the complete methodology and interpretation boundaries.
 Can a human-governed auditing layer combining cost-sensitive evaluation,
 uncertainty estimation, drift detection, and explainability identify unreliable
 machine-learning outputs more effectively than confidence scores alone?
+
+### What the evidence says so far
+
+Version 0.5.0 tests this question directly. At a fixed human-review budget,
+each routing score decides which records a reviewer sees; a better score sends
+more of the model's errors to review. Three datasets, three conditions
+(in-distribution, covariate shift, measurement noise), ten repeated splits and
+paired bootstrap intervals were declared before results were inspected.
+
+![Errors routed to human review](figures/routing_error_capture.png)
+
+**Result: the naive hypothesis is not supported.** Blending the threshold
+margin with out-of-distribution and model-disagreement scores captured fewer
+errors than confidence alone in 6 of 9 dataset-condition cells, and it never
+captured clearly more. For example, it caught 31% of errors at a 20% review
+budget versus 50% for confidence on the credit-like synthetic task. The
+gap narrows under covariate shift, where unusual records start to be the ones
+the model gets wrong.
+
+The interpretation shapes the architecture. Out-of-distribution and drift
+scores measure how *unusual* inputs are, not how likely a single prediction is
+to be *wrong*. TrustLens therefore keeps calibrated confidence for ranking
+individual records and uses drift/OOD as separate system-level gates, which is
+the rule structure in `trustlens.governance`. Reproduce with
+`trustlens-routing-experiment`. The full tables and limitations are in
+[`reports/Routing_Experiment_Report.md`](reports/Routing_Experiment_Report.md).
 
 ## Research contribution
 
@@ -241,7 +271,12 @@ real lending, employment, legal, medical, or security decisions.
   and independent credit-domain reference validation.
 - Completed: authenticated governance API, checksum-backed model registry,
   append-only experiment ledger, aggregate monitoring and alert evaluation.
-- Next: prospective contemporary credit validation, external telemetry/alert
+- Completed: a direct test of the headline research question (governance
+  routing vs confidence-only review), with a negative result that informs the
+  gate-based design.
+- Next: run the routing experiment on South German Credit in CI
+  (`--include-credit`), learned signal combination on a separate validation
+  split, prospective contemporary credit validation, external telemetry/alert
   delivery, managed identity/secrets, an independently reviewed human-factors
   pilot and computer-vision anomaly detection.
 

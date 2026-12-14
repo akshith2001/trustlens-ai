@@ -57,6 +57,12 @@ jobs:
           --output reference-benchmark-smoke-test.json
           --report reference-benchmark-smoke-test.md
 
+      - name: Verify governance routing experiment
+        run: >-
+          trustlens-routing-experiment --repeats 2 --resamples 50 --no-figure
+          --output routing-smoke-test.json
+          --report routing-smoke-test.md
+
       - name: Verify locked evidence is unchanged
         run: >-
           git diff --exit-code -- results/final_test_metrics.json

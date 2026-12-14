@@ -9,5 +9,4 @@ build
 artifacts
 data/raw
 reports
-figures
 tests

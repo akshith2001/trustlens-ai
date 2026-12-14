@@ -1,0 +1,1139 @@
+{
+  "bootstrap_resamples": 1000,
+  "conditions": [
+    "in_distribution",
+    "covariate_shift",
+    "measurement_noise"
+  ],
+  "dependency_versions": {
+    "numpy": "2.5.3",
+    "scikit-learn": "1.9.1"
+  },
+  "primary_metric": "error capture at a 20% review budget",
+  "python_version": "3.13.18",
+  "random_state": 42,
+  "repeats": 10,
+  "research_question": "Does combining uncertainty, out-of-distribution and model-disagreement signals route erroneous predictions to human review more effectively than confidence scores alone?",
+  "results": [
+    {
+      "comparisons_vs_confidence_only": {
+        "governance_composite": {
+          "aurc_difference": 0.038836,
+          "aurc_difference_ci95": [
+            0.033718,
+            0.044432
+          ],
+          "error_capture_difference": -0.192434,
+          "error_capture_difference_ci95": [
+            -0.224821,
+            -0.161686
+          ]
+        },
+        "margin_plus_disagreement": {
+          "aurc_difference": 0.015675,
+          "aurc_difference_ci95": [
+            0.012384,
+            0.018958
+          ],
+          "error_capture_difference": -0.073161,
+          "error_capture_difference_ci95": [
+            -0.107993,
+            -0.049512
+          ]
+        },
+        "margin_plus_ood": {
+          "aurc_difference": 0.039182,
+          "aurc_difference_ci95": [
+            0.033953,
+            0.044568
+          ],
+          "error_capture_difference": -0.183199,
+          "error_capture_difference_ci95": [
+            -0.214745,
+            -0.15043
+          ]
+        }
+      },
+      "condition": "in_distribution",
+      "dataset": "synthetic_credit_like",
+      "decision_threshold": 0.5,
+      "description": "3,000 synthetic records, 30% positive class, label noise",
+      "mean_test_balanced_accuracy": 0.798167,
+      "mean_test_error_rate": 0.147833,
+      "repeats": 10,
+      "scores": {
+        "confidence_only": {
+          "aurc_mean": 0.058704,
+          "automated_error_rate_10pct_mean": 0.115556,
+          "automated_error_rate_20pct_mean": 0.092708,
+          "automated_error_rate_30pct_mean": 0.074048,
+          "error_capture_10pct_mean": 0.296665,
+          "error_capture_10pct_sd": 0.036732,
+          "error_capture_20pct_mean": 0.498052,
+          "error_capture_20pct_sd": 0.040583,
+          "error_capture_30pct_mean": 0.650063,
+          "error_capture_30pct_sd": 0.03506
+        },
+        "governance_composite": {
+          "aurc_mean": 0.09754,
+          "automated_error_rate_10pct_mean": 0.138148,
+          "automated_error_rate_20pct_mean": 0.128333,
+          "automated_error_rate_30pct_mean": 0.117619,
+          "error_capture_10pct_mean": 0.157902,
+          "error_capture_10pct_sd": 0.03782,
+          "error_capture_20pct_mean": 0.305618,
+          "error_capture_20pct_sd": 0.049428,
+          "error_capture_30pct_mean": 0.44245,
+          "error_capture_30pct_sd": 0.050138
+        },
+        "margin_plus_disagreement": {
+          "aurc_mean": 0.074379,
+          "automated_error_rate_10pct_mean": 0.122222,
+          "automated_error_rate_20pct_mean": 0.10625,
+          "automated_error_rate_30pct_mean": 0.099524,
+          "error_capture_10pct_mean": 0.254776,
+          "error_capture_10pct_sd": 0.046161,
+          "error_capture_20pct_mean": 0.424891,
+          "error_capture_20pct_sd": 0.037865,
+          "error_capture_30pct_mean": 0.528912,
+          "error_capture_30pct_sd": 0.047733
+        },
+        "margin_plus_ood": {
+          "aurc_mean": 0.097886,
+          "automated_error_rate_10pct_mean": 0.134259,
+          "automated_error_rate_20pct_mean": 0.126667,
+          "automated_error_rate_30pct_mean": 0.118571,
+          "error_capture_10pct_mean": 0.182088,
+          "error_capture_10pct_sd": 0.041542,
+          "error_capture_20pct_mean": 0.314853,
+          "error_capture_20pct_sd": 0.039451,
+          "error_capture_30pct_mean": 0.439702,
+          "error_capture_30pct_sd": 0.045696
+        },
+        "oracle": {
+          "aurc_mean": 0.011732,
+          "automated_error_rate_10pct_mean": 0.053148,
+          "automated_error_rate_20pct_mean": 0.0,
+          "automated_error_rate_30pct_mean": 0.0,
+          "error_capture_10pct_mean": 0.682023,
+          "error_capture_10pct_sd": 0.063699,
+          "error_capture_20pct_mean": 1.0,
+          "error_capture_20pct_sd": 0.0,
+          "error_capture_30pct_mean": 1.0,
+          "error_capture_30pct_sd": 0.0
+        },
+        "random": {
+          "aurc_mean": 0.149471,
+          "automated_error_rate_10pct_mean": 0.146852,
+          "automated_error_rate_20pct_mean": 0.14875,
+          "automated_error_rate_30pct_mean": 0.145476,
+          "error_capture_10pct_mean": 0.10718,
+          "error_capture_10pct_sd": 0.0261,
+          "error_capture_20pct_mean": 0.195561,
+          "error_capture_20pct_sd": 0.02433,
+          "error_capture_30pct_mean": 0.312367,
+          "error_capture_30pct_sd": 0.031312
+        }
+      },
+      "test_records_per_repeat": 600
+    },
+    {
+      "comparisons_vs_confidence_only": {
+        "governance_composite": {
+          "aurc_difference": 0.03015,
+          "aurc_difference_ci95": [
+            0.027214,
+            0.033073
+          ],
+          "error_capture_difference": -0.068171,
+          "error_capture_difference_ci95": [
+            -0.087793,
+            -0.054142
+          ]
+        },
+        "margin_plus_disagreement": {
+          "aurc_difference": 0.014883,
+          "aurc_difference_ci95": [
+            0.012724,
+            0.016835
+          ],
+          "error_capture_difference": -0.034678,
+          "error_capture_difference_ci95": [
+            -0.052873,
+            -0.02194
+          ]
+        },
+        "margin_plus_ood": {
+          "aurc_difference": 0.032209,
+          "aurc_difference_ci95": [
+            0.029116,
+            0.035454
+          ],
+          "error_capture_difference": -0.036557,
+          "error_capture_difference_ci95": [
+            -0.055986,
+            -0.025255
+          ]
+        }
+      },
+      "condition": "covariate_shift",
+      "dataset": "synthetic_credit_like",
+      "decision_threshold": 0.5,
+      "description": "3,000 synthetic records, 30% positive class, label noise",
+      "mean_test_balanced_accuracy": 0.764972,
+      "mean_test_error_rate": 0.1988,
+      "repeats": 10,
+      "scores": {
+        "confidence_only": {
+          "aurc_mean": 0.086505,
+          "automated_error_rate_10pct_mean": 0.168148,
+          "automated_error_rate_20pct_mean": 0.142083,
+          "automated_error_rate_30pct_mean": 0.115714,
+          "error_capture_10pct_mean": 0.238584,
+          "error_capture_10pct_sd": 0.015955,
+          "error_capture_20pct_mean": 0.427694,
+          "error_capture_20pct_sd": 0.027638,
+          "error_capture_30pct_mean": 0.592341,
+          "error_capture_30pct_sd": 0.024354
+        },
+        "governance_composite": {
+          "aurc_mean": 0.116655,
+          "automated_error_rate_10pct_mean": 0.176889,
+          "automated_error_rate_20pct_mean": 0.158917,
+          "automated_error_rate_30pct_mean": 0.14381,
+          "error_capture_10pct_mean": 0.199201,
+          "error_capture_10pct_sd": 0.01869,
+          "error_capture_20pct_mean": 0.359523,
+          "error_capture_20pct_sd": 0.028552,
+          "error_capture_30pct_mean": 0.492659,
+          "error_capture_30pct_sd": 0.028903
+        },
+        "margin_plus_disagreement": {
+          "aurc_mean": 0.101388,
+          "automated_error_rate_10pct_mean": 0.173778,
+          "automated_error_rate_20pct_mean": 0.150667,
+          "automated_error_rate_30pct_mean": 0.132952,
+          "error_capture_10pct_mean": 0.212929,
+          "error_capture_10pct_sd": 0.016585,
+          "error_capture_20pct_mean": 0.393016,
+          "error_capture_20pct_sd": 0.025558,
+          "error_capture_30pct_mean": 0.531509,
+          "error_capture_30pct_sd": 0.026111
+        },
+        "margin_plus_ood": {
+          "aurc_mean": 0.118714,
+          "automated_error_rate_10pct_mean": 0.172519,
+          "automated_error_rate_20pct_mean": 0.151083,
+          "automated_error_rate_30pct_mean": 0.136095,
+          "error_capture_10pct_mean": 0.218499,
+          "error_capture_10pct_sd": 0.024086,
+          "error_capture_20pct_mean": 0.391137,
+          "error_capture_20pct_sd": 0.035881,
+          "error_capture_30pct_mean": 0.519562,
+          "error_capture_30pct_sd": 0.048303
+        },
+        "oracle": {
+          "aurc_mean": 0.021378,
+          "automated_error_rate_10pct_mean": 0.109778,
+          "automated_error_rate_20pct_mean": 0.005083,
+          "automated_error_rate_30pct_mean": 0.0,
+          "error_capture_10pct_mean": 0.504948,
+          "error_capture_10pct_sd": 0.03146,
+          "error_capture_20pct_mean": 0.9812,
+          "error_capture_20pct_sd": 0.032449,
+          "error_capture_30pct_mean": 1.0,
+          "error_capture_30pct_sd": 0.0
+        },
+        "random": {
+          "aurc_mean": 0.197691,
+          "automated_error_rate_10pct_mean": 0.201259,
+          "automated_error_rate_20pct_mean": 0.201333,
+          "automated_error_rate_30pct_mean": 0.201048,
+          "error_capture_10pct_mean": 0.088684,
+          "error_capture_10pct_sd": 0.014787,
+          "error_capture_20pct_mean": 0.189701,
+          "error_capture_20pct_sd": 0.016813,
+          "error_capture_30pct_mean": 0.292438,
+          "error_capture_30pct_sd": 0.029417
+        }
+      },
+      "test_records_per_repeat": 1500
+    },
+    {
+      "comparisons_vs_confidence_only": {
+        "governance_composite": {
+          "aurc_difference": 0.033476,
+          "aurc_difference_ci95": [
+            0.027687,
+            0.040154
+          ],
+          "error_capture_difference": -0.090215,
+          "error_capture_difference_ci95": [
+            -0.123323,
+            -0.068738
+          ]
+        },
+        "margin_plus_disagreement": {
+          "aurc_difference": 0.012914,
+          "aurc_difference_ci95": [
+            0.008759,
+            0.017238
+          ],
+          "error_capture_difference": -0.03674,
+          "error_capture_difference_ci95": [
+            -0.065742,
+            -0.015291
+          ]
+        },
+        "margin_plus_ood": {
+          "aurc_difference": 0.037792,
+          "aurc_difference_ci95": [
+            0.032327,
+            0.044215
+          ],
+          "error_capture_difference": -0.085736,
+          "error_capture_difference_ci95": [
+            -0.117166,
+            -0.061868
+          ]
+        }
+      },
+      "condition": "measurement_noise",
+      "dataset": "synthetic_credit_like",
+      "decision_threshold": 0.5,
+      "description": "3,000 synthetic records, 30% positive class, label noise",
+      "mean_test_balanced_accuracy": 0.769681,
+      "mean_test_error_rate": 0.192833,
+      "repeats": 10,
+      "scores": {
+        "confidence_only": {
+          "aurc_mean": 0.094534,
+          "automated_error_rate_10pct_mean": 0.17,
+          "automated_error_rate_20pct_mean": 0.149375,
+          "automated_error_rate_30pct_mean": 0.125,
+          "error_capture_10pct_mean": 0.207831,
+          "error_capture_10pct_sd": 0.022152,
+          "error_capture_20pct_mean": 0.381479,
+          "error_capture_20pct_sd": 0.041838,
+          "error_capture_30pct_mean": 0.546515,
+          "error_capture_30pct_sd": 0.037591
+        },
+        "governance_composite": {
+          "aurc_mean": 0.12801,
+          "automated_error_rate_10pct_mean": 0.179444,
+          "automated_error_rate_20pct_mean": 0.170833,
+          "automated_error_rate_30pct_mean": 0.16,
+          "error_capture_10pct_mean": 0.161535,
+          "error_capture_10pct_sd": 0.029604,
+          "error_capture_20pct_mean": 0.291264,
+          "error_capture_20pct_sd": 0.038467,
+          "error_capture_30pct_mean": 0.419726,
+          "error_capture_30pct_sd": 0.023531
+        },
+        "margin_plus_disagreement": {
+          "aurc_mean": 0.107448,
+          "automated_error_rate_10pct_mean": 0.175,
+          "automated_error_rate_20pct_mean": 0.157917,
+          "automated_error_rate_30pct_mean": 0.145476,
+          "error_capture_10pct_mean": 0.183114,
+          "error_capture_10pct_sd": 0.025915,
+          "error_capture_20pct_mean": 0.344739,
+          "error_capture_20pct_sd": 0.035264,
+          "error_capture_30pct_mean": 0.472714,
+          "error_capture_30pct_sd": 0.041568
+        },
+        "margin_plus_ood": {
+          "aurc_mean": 0.132326,
+          "automated_error_rate_10pct_mean": 0.176481,
+          "automated_error_rate_20pct_mean": 0.169792,
+          "automated_error_rate_30pct_mean": 0.157857,
+          "error_capture_10pct_mean": 0.175698,
+          "error_capture_10pct_sd": 0.018927,
+          "error_capture_20pct_mean": 0.295743,
+          "error_capture_20pct_sd": 0.02623,
+          "error_capture_30pct_mean": 0.426565,
+          "error_capture_30pct_sd": 0.041403
+        },
+        "oracle": {
+          "aurc_mean": 0.020244,
+          "automated_error_rate_10pct_mean": 0.103148,
+          "automated_error_rate_20pct_mean": 0.005,
+          "automated_error_rate_30pct_mean": 0.0,
+          "error_capture_10pct_mean": 0.522351,
+          "error_capture_10pct_sd": 0.044648,
+          "error_capture_20pct_mean": 0.981319,
+          "error_capture_20pct_sd": 0.029456,
+          "error_capture_30pct_mean": 1.0,
+          "error_capture_30pct_sd": 0.0
+        },
+        "random": {
+          "aurc_mean": 0.196779,
+          "automated_error_rate_10pct_mean": 0.192407,
+          "automated_error_rate_20pct_mean": 0.191042,
+          "automated_error_rate_30pct_mean": 0.191667,
+          "error_capture_10pct_mean": 0.102637,
+          "error_capture_10pct_sd": 0.020822,
+          "error_capture_20pct_mean": 0.207613,
+          "error_capture_20pct_sd": 0.028382,
+          "error_capture_30pct_mean": 0.304071,
+          "error_capture_30pct_sd": 0.036364
+        }
+      },
+      "test_records_per_repeat": 600
+    },
+    {
+      "comparisons_vs_confidence_only": {
+        "governance_composite": {
+          "aurc_difference": 0.065762,
+          "aurc_difference_ci95": [
+            0.057178,
+            0.073843
+          ],
+          "error_capture_difference": -0.15324,
+          "error_capture_difference_ci95": [
+            -0.183556,
+            -0.127469
+          ]
+        },
+        "margin_plus_disagreement": {
+          "aurc_difference": 0.032134,
+          "aurc_difference_ci95": [
+            0.027467,
+            0.036562
+          ],
+          "error_capture_difference": -0.097833,
+          "error_capture_difference_ci95": [
+            -0.12997,
+            -0.077001
+          ]
+        },
+        "margin_plus_ood": {
+          "aurc_difference": 0.041694,
+          "aurc_difference_ci95": [
+            0.035219,
+            0.047726
+          ],
+          "error_capture_difference": -0.115903,
+          "error_capture_difference_ci95": [
+            -0.146501,
+            -0.088494
+          ]
+        }
+      },
+      "condition": "in_distribution",
+      "dataset": "synthetic_multimodal",
+      "decision_threshold": 0.5,
+      "description": "3,000 synthetic records, three clusters per class",
+      "mean_test_balanced_accuracy": 0.805638,
+      "mean_test_error_rate": 0.194333,
+      "repeats": 10,
+      "scores": {
+        "confidence_only": {
+          "aurc_mean": 0.086549,
+          "automated_error_rate_10pct_mean": 0.168519,
+          "automated_error_rate_20pct_mean": 0.141042,
+          "automated_error_rate_30pct_mean": 0.115,
+          "error_capture_10pct_mean": 0.220775,
+          "error_capture_10pct_sd": 0.028239,
+          "error_capture_20pct_mean": 0.419479,
+          "error_capture_20pct_sd": 0.020949,
+          "error_capture_30pct_mean": 0.586313,
+          "error_capture_30pct_sd": 0.036317
+        },
+        "governance_composite": {
+          "aurc_mean": 0.152311,
+          "automated_error_rate_10pct_mean": 0.187037,
+          "automated_error_rate_20pct_mean": 0.178125,
+          "automated_error_rate_30pct_mean": 0.166905,
+          "error_capture_10pct_mean": 0.134034,
+          "error_capture_10pct_sd": 0.028157,
+          "error_capture_20pct_mean": 0.266239,
+          "error_capture_20pct_sd": 0.023645,
+          "error_capture_30pct_mean": 0.398413,
+          "error_capture_30pct_sd": 0.02248
+        },
+        "margin_plus_disagreement": {
+          "aurc_mean": 0.118683,
+          "automated_error_rate_10pct_mean": 0.175926,
+          "automated_error_rate_20pct_mean": 0.165,
+          "automated_error_rate_30pct_mean": 0.158095,
+          "error_capture_10pct_mean": 0.185813,
+          "error_capture_10pct_sd": 0.022461,
+          "error_capture_20pct_mean": 0.321646,
+          "error_capture_20pct_sd": 0.035196,
+          "error_capture_30pct_mean": 0.432263,
+          "error_capture_30pct_sd": 0.035159
+        },
+        "margin_plus_ood": {
+          "aurc_mean": 0.128243,
+          "automated_error_rate_10pct_mean": 0.181296,
+          "automated_error_rate_20pct_mean": 0.169167,
+          "automated_error_rate_30pct_mean": 0.158333,
+          "error_capture_10pct_mean": 0.160492,
+          "error_capture_10pct_sd": 0.028455,
+          "error_capture_20pct_mean": 0.303576,
+          "error_capture_20pct_sd": 0.02756,
+          "error_capture_30pct_mean": 0.429786,
+          "error_capture_30pct_sd": 0.026913
+        },
+        "oracle": {
+          "aurc_mean": 0.020518,
+          "automated_error_rate_10pct_mean": 0.104815,
+          "automated_error_rate_20pct_mean": 0.003958,
+          "automated_error_rate_30pct_mean": 0.0,
+          "error_capture_10pct_mean": 0.517246,
+          "error_capture_10pct_sd": 0.038082,
+          "error_capture_20pct_mean": 0.985036,
+          "error_capture_20pct_sd": 0.024365,
+          "error_capture_30pct_mean": 1.0,
+          "error_capture_30pct_sd": 0.0
+        },
+        "random": {
+          "aurc_mean": 0.195687,
+          "automated_error_rate_10pct_mean": 0.196111,
+          "automated_error_rate_20pct_mean": 0.195208,
+          "automated_error_rate_30pct_mean": 0.194762,
+          "error_capture_10pct_mean": 0.092336,
+          "error_capture_10pct_sd": 0.023461,
+          "error_capture_20pct_mean": 0.19684,
+          "error_capture_20pct_sd": 0.03528,
+          "error_capture_30pct_mean": 0.298591,
+          "error_capture_30pct_sd": 0.038161
+        }
+      },
+      "test_records_per_repeat": 600
+    },
+    {
+      "comparisons_vs_confidence_only": {
+        "governance_composite": {
+          "aurc_difference": 0.040261,
+          "aurc_difference_ci95": [
+            0.034948,
+            0.045445
+          ],
+          "error_capture_difference": -0.003191,
+          "error_capture_difference_ci95": [
+            -0.018276,
+            0.013257
+          ]
+        },
+        "margin_plus_disagreement": {
+          "aurc_difference": 0.021557,
+          "aurc_difference_ci95": [
+            0.018136,
+            0.024789
+          ],
+          "error_capture_difference": -0.038619,
+          "error_capture_difference_ci95": [
+            -0.052733,
+            -0.025577
+          ]
+        },
+        "margin_plus_ood": {
+          "aurc_difference": 0.030404,
+          "aurc_difference_ci95": [
+            0.025694,
+            0.034808
+          ],
+          "error_capture_difference": 0.003656,
+          "error_capture_difference_ci95": [
+            -0.009796,
+            0.01717
+          ]
+        }
+      },
+      "condition": "covariate_shift",
+      "dataset": "synthetic_multimodal",
+      "decision_threshold": 0.5,
+      "description": "3,000 synthetic records, three clusters per class",
+      "mean_test_balanced_accuracy": 0.749977,
+      "mean_test_error_rate": 0.254,
+      "repeats": 10,
+      "scores": {
+        "confidence_only": {
+          "aurc_mean": 0.130459,
+          "automated_error_rate_10pct_mean": 0.229407,
+          "automated_error_rate_20pct_mean": 0.208333,
+          "automated_error_rate_30pct_mean": 0.187714,
+          "error_capture_10pct_mean": 0.187479,
+          "error_capture_10pct_sd": 0.016764,
+          "error_capture_20pct_mean": 0.34455,
+          "error_capture_20pct_sd": 0.020745,
+          "error_capture_30pct_mean": 0.483411,
+          "error_capture_30pct_sd": 0.026624
+        },
+        "governance_composite": {
+          "aurc_mean": 0.17072,
+          "automated_error_rate_10pct_mean": 0.233111,
+          "automated_error_rate_20pct_mean": 0.209167,
+          "automated_error_rate_30pct_mean": 0.191524,
+          "error_capture_10pct_mean": 0.17436,
+          "error_capture_10pct_sd": 0.027317,
+          "error_capture_20pct_mean": 0.341359,
+          "error_capture_20pct_sd": 0.022477,
+          "error_capture_30pct_mean": 0.472195,
+          "error_capture_30pct_sd": 0.022034
+        },
+        "margin_plus_disagreement": {
+          "aurc_mean": 0.152016,
+          "automated_error_rate_10pct_mean": 0.239185,
+          "automated_error_rate_20pct_mean": 0.220667,
+          "automated_error_rate_30pct_mean": 0.198571,
+          "error_capture_10pct_mean": 0.152874,
+          "error_capture_10pct_sd": 0.018823,
+          "error_capture_20pct_mean": 0.305931,
+          "error_capture_20pct_sd": 0.037498,
+          "error_capture_30pct_mean": 0.453753,
+          "error_capture_30pct_sd": 0.043114
+        },
+        "margin_plus_ood": {
+          "aurc_mean": 0.160863,
+          "automated_error_rate_10pct_mean": 0.22963,
+          "automated_error_rate_20pct_mean": 0.207083,
+          "automated_error_rate_30pct_mean": 0.181238,
+          "error_capture_10pct_mean": 0.186615,
+          "error_capture_10pct_sd": 0.018762,
+          "error_capture_20pct_mean": 0.348206,
+          "error_capture_20pct_sd": 0.019107,
+          "error_capture_30pct_mean": 0.5008,
+          "error_capture_30pct_sd": 0.022043
+        },
+        "oracle": {
+          "aurc_mean": 0.035564,
+          "automated_error_rate_10pct_mean": 0.171111,
+          "automated_error_rate_20pct_mean": 0.0675,
+          "automated_error_rate_30pct_mean": 0.0,
+          "error_capture_10pct_mean": 0.394459,
+          "error_capture_10pct_sd": 0.017626,
+          "error_capture_20pct_mean": 0.788919,
+          "error_capture_20pct_sd": 0.035253,
+          "error_capture_30pct_mean": 1.0,
+          "error_capture_30pct_sd": 0.0
+        },
+        "random": {
+          "aurc_mean": 0.253026,
+          "automated_error_rate_10pct_mean": 0.254519,
+          "automated_error_rate_20pct_mean": 0.252167,
+          "automated_error_rate_30pct_mean": 0.254857,
+          "error_capture_10pct_mean": 0.098029,
+          "error_capture_10pct_sd": 0.011263,
+          "error_capture_20pct_mean": 0.205635,
+          "error_capture_20pct_sd": 0.016805,
+          "error_capture_30pct_mean": 0.297582,
+          "error_capture_30pct_sd": 0.016042
+        }
+      },
+      "test_records_per_repeat": 1500
+    },
+    {
+      "comparisons_vs_confidence_only": {
+        "governance_composite": {
+          "aurc_difference": 0.056938,
+          "aurc_difference_ci95": [
+            0.047939,
+            0.065613
+          ],
+          "error_capture_difference": -0.086472,
+          "error_capture_difference_ci95": [
+            -0.11088,
+            -0.065307
+          ]
+        },
+        "margin_plus_disagreement": {
+          "aurc_difference": 0.022065,
+          "aurc_difference_ci95": [
+            0.017026,
+            0.027094
+          ],
+          "error_capture_difference": -0.061403,
+          "error_capture_difference_ci95": [
+            -0.079681,
+            -0.038152
+          ]
+        },
+        "margin_plus_ood": {
+          "aurc_difference": 0.062807,
+          "aurc_difference_ci95": [
+            0.054538,
+            0.071411
+          ],
+          "error_capture_difference": -0.070231,
+          "error_capture_difference_ci95": [
+            -0.090419,
+            -0.049603
+          ]
+        }
+      },
+      "condition": "measurement_noise",
+      "dataset": "synthetic_multimodal",
+      "decision_threshold": 0.5,
+      "description": "3,000 synthetic records, three clusters per class",
+      "mean_test_balanced_accuracy": 0.733923,
+      "mean_test_error_rate": 0.266167,
+      "repeats": 10,
+      "scores": {
+        "confidence_only": {
+          "aurc_mean": 0.151525,
+          "automated_error_rate_10pct_mean": 0.242407,
+          "automated_error_rate_20pct_mean": 0.217083,
+          "automated_error_rate_30pct_mean": 0.19619,
+          "error_capture_10pct_mean": 0.180043,
+          "error_capture_10pct_sd": 0.026352,
+          "error_capture_20pct_mean": 0.347412,
+          "error_capture_20pct_sd": 0.025548,
+          "error_capture_30pct_mean": 0.484441,
+          "error_capture_30pct_sd": 0.027022
+        },
+        "governance_composite": {
+          "aurc_mean": 0.208463,
+          "automated_error_rate_10pct_mean": 0.257222,
+          "automated_error_rate_20pct_mean": 0.246042,
+          "automated_error_rate_30pct_mean": 0.239048,
+          "error_capture_10pct_mean": 0.130174,
+          "error_capture_10pct_sd": 0.025316,
+          "error_capture_20pct_mean": 0.26094,
+          "error_capture_20pct_sd": 0.033901,
+          "error_capture_30pct_mean": 0.372047,
+          "error_capture_30pct_sd": 0.042083
+        },
+        "margin_plus_disagreement": {
+          "aurc_mean": 0.17359,
+          "automated_error_rate_10pct_mean": 0.25,
+          "automated_error_rate_20pct_mean": 0.237917,
+          "automated_error_rate_30pct_mean": 0.226905,
+          "error_capture_10pct_mean": 0.155308,
+          "error_capture_10pct_sd": 0.022683,
+          "error_capture_20pct_mean": 0.286009,
+          "error_capture_20pct_sd": 0.035734,
+          "error_capture_30pct_mean": 0.403968,
+          "error_capture_30pct_sd": 0.027889
+        },
+        "margin_plus_ood": {
+          "aurc_mean": 0.214332,
+          "automated_error_rate_10pct_mean": 0.249444,
+          "automated_error_rate_20pct_mean": 0.240417,
+          "automated_error_rate_30pct_mean": 0.228333,
+          "error_capture_10pct_mean": 0.156291,
+          "error_capture_10pct_sd": 0.025017,
+          "error_capture_20pct_mean": 0.277181,
+          "error_capture_20pct_sd": 0.035007,
+          "error_capture_30pct_mean": 0.399344,
+          "error_capture_30pct_sd": 0.040272
+        },
+        "oracle": {
+          "aurc_mean": 0.039389,
+          "automated_error_rate_10pct_mean": 0.18463,
+          "automated_error_rate_20pct_mean": 0.082708,
+          "automated_error_rate_30pct_mean": 0.0,
+          "error_capture_10pct_mean": 0.376541,
+          "error_capture_10pct_sd": 0.01814,
+          "error_capture_20pct_mean": 0.753082,
+          "error_capture_20pct_sd": 0.036279,
+          "error_capture_30pct_mean": 1.0,
+          "error_capture_30pct_sd": 0.0
+        },
+        "random": {
+          "aurc_mean": 0.261131,
+          "automated_error_rate_10pct_mean": 0.269815,
+          "automated_error_rate_20pct_mean": 0.26625,
+          "automated_error_rate_30pct_mean": 0.261667,
+          "error_capture_10pct_mean": 0.087524,
+          "error_capture_10pct_sd": 0.021947,
+          "error_capture_20pct_mean": 0.200104,
+          "error_capture_20pct_sd": 0.021309,
+          "error_capture_30pct_mean": 0.312215,
+          "error_capture_30pct_sd": 0.028962
+        }
+      },
+      "test_records_per_repeat": 600
+    },
+    {
+      "comparisons_vs_confidence_only": {
+        "governance_composite": {
+          "aurc_difference": 0.001944,
+          "aurc_difference_ci95": [
+            0.000343,
+            0.003487
+          ],
+          "error_capture_difference": -0.069683,
+          "error_capture_difference_ci95": [
+            -0.182161,
+            0.008333
+          ]
+        },
+        "margin_plus_disagreement": {
+          "aurc_difference": -0.001109,
+          "aurc_difference_ci95": [
+            -0.002001,
+            -0.000364
+          ],
+          "error_capture_difference": 0.016667,
+          "error_capture_difference_ci95": [
+            -0.028607,
+            0.077827
+          ]
+        },
+        "margin_plus_ood": {
+          "aurc_difference": 0.008716,
+          "aurc_difference_ci95": [
+            0.004773,
+            0.013459
+          ],
+          "error_capture_difference": -0.336191,
+          "error_capture_difference_ci95": [
+            -0.474458,
+            -0.184363
+          ]
+        }
+      },
+      "condition": "in_distribution",
+      "dataset": "wisconsin_breast_cancer",
+      "decision_threshold": 0.5,
+      "description": "569 real diagnostic records packaged with scikit-learn",
+      "mean_test_balanced_accuracy": 0.942854,
+      "mean_test_error_rate": 0.052632,
+      "repeats": 10,
+      "scores": {
+        "confidence_only": {
+          "aurc_mean": 0.00675,
+          "automated_error_rate_10pct_mean": 0.024272,
+          "automated_error_rate_20pct_mean": 0.008791,
+          "automated_error_rate_30pct_mean": 0.005,
+          "error_capture_10pct_mean": 0.580079,
+          "error_capture_10pct_sd": 0.173168,
+          "error_capture_20pct_mean": 0.847143,
+          "error_capture_20pct_sd": 0.143971,
+          "error_capture_30pct_mean": 0.918095,
+          "error_capture_30pct_sd": 0.111733
+        },
+        "governance_composite": {
+          "aurc_mean": 0.008694,
+          "automated_error_rate_10pct_mean": 0.030097,
+          "automated_error_rate_20pct_mean": 0.014286,
+          "automated_error_rate_30pct_mean": 0.00625,
+          "error_capture_10pct_mean": 0.49627,
+          "error_capture_10pct_sd": 0.191179,
+          "error_capture_20pct_mean": 0.77746,
+          "error_capture_20pct_sd": 0.194204,
+          "error_capture_30pct_mean": 0.901429,
+          "error_capture_30pct_sd": 0.127812
+        },
+        "margin_plus_disagreement": {
+          "aurc_mean": 0.005641,
+          "automated_error_rate_10pct_mean": 0.015534,
+          "automated_error_rate_20pct_mean": 0.007692,
+          "automated_error_rate_30pct_mean": 0.00375,
+          "error_capture_10pct_mean": 0.734444,
+          "error_capture_10pct_sd": 0.145402,
+          "error_capture_20pct_mean": 0.86381,
+          "error_capture_20pct_sd": 0.150889,
+          "error_capture_30pct_mean": 0.951429,
+          "error_capture_30pct_sd": 0.075647
+        },
+        "margin_plus_ood": {
+          "aurc_mean": 0.015466,
+          "automated_error_rate_10pct_mean": 0.041748,
+          "automated_error_rate_20pct_mean": 0.031868,
+          "automated_error_rate_30pct_mean": 0.02125,
+          "error_capture_10pct_mean": 0.293175,
+          "error_capture_10pct_sd": 0.122578,
+          "error_capture_20pct_mean": 0.510952,
+          "error_capture_20pct_sd": 0.169058,
+          "error_capture_30pct_mean": 0.70373,
+          "error_capture_30pct_sd": 0.190416
+        },
+        "oracle": {
+          "aurc_mean": 0.001754,
+          "automated_error_rate_10pct_mean": 0.0,
+          "automated_error_rate_20pct_mean": 0.0,
+          "automated_error_rate_30pct_mean": 0.0,
+          "error_capture_10pct_mean": 1.0,
+          "error_capture_10pct_sd": 0.0,
+          "error_capture_20pct_mean": 1.0,
+          "error_capture_20pct_sd": 0.0,
+          "error_capture_30pct_mean": 1.0,
+          "error_capture_30pct_sd": 0.0
+        },
+        "random": {
+          "aurc_mean": 0.057353,
+          "automated_error_rate_10pct_mean": 0.052427,
+          "automated_error_rate_20pct_mean": 0.050549,
+          "automated_error_rate_30pct_mean": 0.05125,
+          "error_capture_10pct_mean": 0.098175,
+          "error_capture_10pct_sd": 0.101826,
+          "error_capture_20pct_mean": 0.247698,
+          "error_capture_20pct_sd": 0.21742,
+          "error_capture_30pct_mean": 0.324048,
+          "error_capture_30pct_sd": 0.218919
+        }
+      },
+      "test_records_per_repeat": 114
+    },
+    {
+      "comparisons_vs_confidence_only": {
+        "governance_composite": {
+          "aurc_difference": 0.005454,
+          "aurc_difference_ci95": [
+            0.00331,
+            0.007595
+          ],
+          "error_capture_difference": -0.253181,
+          "error_capture_difference_ci95": [
+            -0.347279,
+            -0.165513
+          ]
+        },
+        "margin_plus_disagreement": {
+          "aurc_difference": -0.001635,
+          "aurc_difference_ci95": [
+            -0.003322,
+            -0.000581
+          ],
+          "error_capture_difference": -0.007692,
+          "error_capture_difference_ci95": [
+            -0.042857,
+            0.026793
+          ]
+        },
+        "margin_plus_ood": {
+          "aurc_difference": 0.016251,
+          "aurc_difference_ci95": [
+            0.01224,
+            0.020563
+          ],
+          "error_capture_difference": -0.448138,
+          "error_capture_difference_ci95": [
+            -0.541801,
+            -0.347411
+          ]
+        }
+      },
+      "condition": "covariate_shift",
+      "dataset": "wisconsin_breast_cancer",
+      "decision_threshold": 0.5,
+      "description": "569 real diagnostic records packaged with scikit-learn",
+      "mean_test_balanced_accuracy": 0.9614,
+      "mean_test_error_rate": 0.042308,
+      "repeats": 10,
+      "scores": {
+        "confidence_only": {
+          "aurc_mean": 0.006921,
+          "automated_error_rate_10pct_mean": 0.014397,
+          "automated_error_rate_20pct_mean": 0.00524,
+          "automated_error_rate_30pct_mean": 0.004,
+          "error_capture_10pct_mean": 0.704112,
+          "error_capture_10pct_sd": 0.155618,
+          "error_capture_20pct_mean": 0.890745,
+          "error_capture_20pct_sd": 0.104198,
+          "error_capture_30pct_mean": 0.930415,
+          "error_capture_30pct_sd": 0.078074
+        },
+        "governance_composite": {
+          "aurc_mean": 0.012375,
+          "automated_error_rate_10pct_mean": 0.026848,
+          "automated_error_rate_20pct_mean": 0.018777,
+          "automated_error_rate_30pct_mean": 0.0175,
+          "error_capture_10pct_mean": 0.435821,
+          "error_capture_10pct_sd": 0.172164,
+          "error_capture_20pct_mean": 0.637564,
+          "error_capture_20pct_sd": 0.153849,
+          "error_capture_30pct_mean": 0.697619,
+          "error_capture_30pct_sd": 0.179662
+        },
+        "margin_plus_disagreement": {
+          "aurc_mean": 0.005286,
+          "automated_error_rate_10pct_mean": 0.009339,
+          "automated_error_rate_20pct_mean": 0.005677,
+          "automated_error_rate_30pct_mean": 0.004,
+          "error_capture_10pct_mean": 0.80547,
+          "error_capture_10pct_sd": 0.111339,
+          "error_capture_20pct_mean": 0.883053,
+          "error_capture_20pct_sd": 0.10989,
+          "error_capture_30pct_mean": 0.930415,
+          "error_capture_30pct_sd": 0.078074
+        },
+        "margin_plus_ood": {
+          "aurc_mean": 0.023172,
+          "automated_error_rate_10pct_mean": 0.028794,
+          "automated_error_rate_20pct_mean": 0.029694,
+          "automated_error_rate_30pct_mean": 0.033,
+          "error_capture_10pct_mean": 0.400244,
+          "error_capture_10pct_sd": 0.190594,
+          "error_capture_20pct_mean": 0.442607,
+          "error_capture_20pct_sd": 0.16166,
+          "error_capture_30pct_mean": 0.460299,
+          "error_capture_30pct_sd": 0.169858
+        },
+        "oracle": {
+          "aurc_mean": 0.001064,
+          "automated_error_rate_10pct_mean": 0.0,
+          "automated_error_rate_20pct_mean": 0.0,
+          "automated_error_rate_30pct_mean": 0.0,
+          "error_capture_10pct_mean": 1.0,
+          "error_capture_10pct_sd": 0.0,
+          "error_capture_20pct_mean": 1.0,
+          "error_capture_20pct_sd": 0.0,
+          "error_capture_30pct_mean": 1.0,
+          "error_capture_30pct_sd": 0.0
+        },
+        "random": {
+          "aurc_mean": 0.045524,
+          "automated_error_rate_10pct_mean": 0.042802,
+          "automated_error_rate_20pct_mean": 0.043668,
+          "automated_error_rate_30pct_mean": 0.044,
+          "error_capture_10pct_mean": 0.077747,
+          "error_capture_10pct_sd": 0.096464,
+          "error_capture_20pct_mean": 0.160672,
+          "error_capture_20pct_sd": 0.112746,
+          "error_capture_30pct_mean": 0.257717,
+          "error_capture_30pct_sd": 0.115062
+        }
+      },
+      "test_records_per_repeat": 286
+    },
+    {
+      "comparisons_vs_confidence_only": {
+        "governance_composite": {
+          "aurc_difference": 0.005441,
+          "aurc_difference_ci95": [
+            0.001776,
+            0.009846
+          ],
+          "error_capture_difference": -0.122836,
+          "error_capture_difference_ci95": [
+            -0.282165,
+            0.042862
+          ]
+        },
+        "margin_plus_disagreement": {
+          "aurc_difference": -0.000235,
+          "aurc_difference_ci95": [
+            -0.001484,
+            0.001069
+          ],
+          "error_capture_difference": 0.042695,
+          "error_capture_difference_ci95": [
+            -0.056163,
+            0.125962
+          ]
+        },
+        "margin_plus_ood": {
+          "aurc_difference": 0.014357,
+          "aurc_difference_ci95": [
+            0.0079,
+            0.022211
+          ],
+          "error_capture_difference": -0.248784,
+          "error_capture_difference_ci95": [
+            -0.439263,
+            -0.091784
+          ]
+        }
+      },
+      "condition": "measurement_noise",
+      "dataset": "wisconsin_breast_cancer",
+      "decision_threshold": 0.5,
+      "description": "569 real diagnostic records packaged with scikit-learn",
+      "mean_test_balanced_accuracy": 0.936087,
+      "mean_test_error_rate": 0.060526,
+      "repeats": 10,
+      "scores": {
+        "confidence_only": {
+          "aurc_mean": 0.009546,
+          "automated_error_rate_10pct_mean": 0.035922,
+          "automated_error_rate_20pct_mean": 0.01978,
+          "automated_error_rate_30pct_mean": 0.01,
+          "error_capture_10pct_mean": 0.475018,
+          "error_capture_10pct_sd": 0.142046,
+          "error_capture_20pct_mean": 0.740195,
+          "error_capture_20pct_sd": 0.12263,
+          "error_capture_30pct_mean": 0.882579,
+          "error_capture_30pct_sd": 0.089622
+        },
+        "governance_composite": {
+          "aurc_mean": 0.014987,
+          "automated_error_rate_10pct_mean": 0.037864,
+          "automated_error_rate_20pct_mean": 0.02967,
+          "automated_error_rate_30pct_mean": 0.01875,
+          "error_capture_10pct_mean": 0.449618,
+          "error_capture_10pct_sd": 0.211773,
+          "error_capture_20pct_mean": 0.617359,
+          "error_capture_20pct_sd": 0.219684,
+          "error_capture_30pct_mean": 0.798362,
+          "error_capture_30pct_sd": 0.138612
+        },
+        "margin_plus_disagreement": {
+          "aurc_mean": 0.009311,
+          "automated_error_rate_10pct_mean": 0.03301,
+          "automated_error_rate_20pct_mean": 0.017582,
+          "automated_error_rate_30pct_mean": 0.0125,
+          "error_capture_10pct_mean": 0.521014,
+          "error_capture_10pct_sd": 0.149525,
+          "error_capture_20pct_mean": 0.78289,
+          "error_capture_20pct_sd": 0.102409,
+          "error_capture_30pct_mean": 0.859203,
+          "error_capture_30pct_sd": 0.094577
+        },
+        "margin_plus_ood": {
+          "aurc_mean": 0.023903,
+          "automated_error_rate_10pct_mean": 0.047573,
+          "automated_error_rate_20pct_mean": 0.038462,
+          "automated_error_rate_30pct_mean": 0.02875,
+          "error_capture_10pct_mean": 0.278384,
+          "error_capture_10pct_sd": 0.200387,
+          "error_capture_20pct_mean": 0.491411,
+          "error_capture_20pct_sd": 0.181132,
+          "error_capture_30pct_mean": 0.673276,
+          "error_capture_30pct_sd": 0.212994
+        },
+        "oracle": {
+          "aurc_mean": 0.002294,
+          "automated_error_rate_10pct_mean": 0.0,
+          "automated_error_rate_20pct_mean": 0.0,
+          "automated_error_rate_30pct_mean": 0.0,
+          "error_capture_10pct_mean": 1.0,
+          "error_capture_10pct_sd": 0.0,
+          "error_capture_20pct_mean": 1.0,
+          "error_capture_20pct_sd": 0.0,
+          "error_capture_30pct_mean": 1.0,
+          "error_capture_30pct_sd": 0.0
+        },
+        "random": {
+          "aurc_mean": 0.066756,
+          "automated_error_rate_10pct_mean": 0.060194,
+          "automated_error_rate_20pct_mean": 0.063736,
+          "automated_error_rate_30pct_mean": 0.06125,
+          "error_capture_10pct_mean": 0.113968,
+          "error_capture_10pct_sd": 0.13583,
+          "error_capture_20pct_mean": 0.163337,
+          "error_capture_20pct_sd": 0.116748,
+          "error_capture_30pct_mean": 0.289654,
+          "error_capture_30pct_sd": 0.122457
+        }
+      },
+      "test_records_per_repeat": 114
+    }
+  ],
+  "review_budgets": [
+    0.1,
+    0.2,
+    0.3
+  ],
+  "schema_version": "1.0",
+  "scope": "Retrospective routing evaluation under declared conditions; assumes a reviewer would recognise every routed error. Not evidence of human reviewer performance or suitability for real decisions.",
+  "signal_weights": {
+    "governance_composite": {
+      "disagreement": 0.3333333333333333,
+      "margin": 0.3333333333333333,
+      "ood": 0.3333333333333333
+    },
+    "margin_plus_disagreement": {
+      "disagreement": 0.5,
+      "margin": 0.5
+    },
+    "margin_plus_ood": {
+      "margin": 0.5,
+      "ood": 0.5
+    }
+  }
+}

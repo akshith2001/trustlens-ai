@@ -15,6 +15,17 @@ FINAL_RESULT = json.loads(
 DEVELOPMENT = json.loads(
     (ROOT / "results" / "development_summary.json").read_text(encoding="utf-8")
 )
+ROUTING = json.loads(
+    (ROOT / "results" / "routing_experiment.json").read_text(encoding="utf-8")
+)
+ROUTING_LABELS = {
+    "random": "Random",
+    "confidence_only": "Confidence only",
+    "margin_plus_ood": "Margin + OOD",
+    "margin_plus_disagreement": "Margin + disagreement",
+    "governance_composite": "Governance composite",
+    "oracle": "Oracle",
+}
 
 st.set_page_config(page_title="TrustLens AI", page_icon="🔎", layout="wide")
 st.title("TrustLens AI")
@@ -24,8 +35,15 @@ st.warning(
     "Do not use it for real lending decisions."
 )
 
-overview, simulator, governance, evidence, limitations = st.tabs(
-    ["Overview", "Governance simulator", "Human governance", "Evidence", "Limitations"]
+overview, simulator, governance, routing, evidence, limitations = st.tabs(
+    [
+        "Overview",
+        "Governance simulator",
+        "Human governance",
+        "Research question",
+        "Evidence",
+        "Limitations",
+    ]
 )
 
 with overview:
@@ -117,6 +135,48 @@ with governance:
         "- `foreign_worker` excluded from prediction\n"
         "- Drift AUC ≥ 0.70: **pause and investigate**\n"
         "- OOD record: **pause for human review**"
+    )
+
+with routing:
+    st.subheader("Does governance routing beat confidence alone?")
+    st.markdown(ROUTING["research_question"])
+    st.info(
+        "Not supported. Blending OOD and model-disagreement scores with the "
+        "threshold margin caught fewer errors than confidence alone in most "
+        "settings. TrustLens therefore ranks records by calibrated confidence "
+        "and keeps drift/OOD as separate gates."
+    )
+    st.image(
+        str(ROOT / "figures" / "routing_error_capture.png"),
+        caption="Share of model errors sent to review, mean across datasets.",
+        width="stretch",
+    )
+    budget_key = st.select_slider(
+        "Review budget",
+        options=["10pct", "20pct", "30pct"],
+        value="20pct",
+        format_func=lambda key: key.replace("pct", "%"),
+    )
+    rows = [
+        {
+            "Dataset": result["dataset"].replace("_", " "),
+            "Condition": result["condition"].replace("_", " "),
+            **{
+                label: result["scores"][name][f"error_capture_{budget_key}_mean"]
+                for name, label in ROUTING_LABELS.items()
+            },
+        }
+        for result in ROUTING["results"]
+    ]
+    st.dataframe(
+        pd.DataFrame(rows).style.format(precision=3),
+        hide_index=True,
+        width="stretch",
+    )
+    st.caption(
+        f"{ROUTING['repeats']} repeated splits per cell. Error capture assumes a "
+        "reviewer recognises every routed error. See "
+        "reports/Routing_Experiment_Report.md for intervals and limitations."
     )
 
 with evidence:

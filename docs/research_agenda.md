@@ -59,6 +59,17 @@ dataset and produced approximately 0.73 balanced accuracy and 0.80 ROC AUC.
 The source metadata does not document a collection period, so the result is not
 claimed as contemporary or temporal validation.
 
+Research question 3 now has retrospective evidence. In the v0.5.0 routing
+experiment (three datasets, three conditions, ten repeats, paired bootstrap
+intervals), blending OOD and model-disagreement scores with the threshold margin
+captured fewer errors than confidence alone in 6 of 9 cells and was never
+clearly better. Drift and OOD signals are therefore treated as system-level
+gates, not as replacements for calibrated confidence in ranking records for
+review. See [`Routing_Experiment_Report.md`](../reports/Routing_Experiment_Report.md).
+An open follow-up question is whether a combination *learned* on a separate
+validation split, or OOD used only as an override gate, adds value under strong
+shift.
+
 ## Proposed study
 
 1. Freeze the pipeline, feature schema, threshold, split and report template.
