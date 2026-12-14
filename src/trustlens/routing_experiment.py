@@ -108,6 +108,8 @@ class RepeatOutcome:
     errors: np.ndarray
     scores: dict[str, np.ndarray]
     test_balanced_accuracy: float
+    primary_misfit: float = float("nan")
+    adaptive_choice: str = "confidence_only"
 
 
 def offline_datasets(random_state: int = RANDOM_STATE) -> list[RoutingDataset]:
@@ -307,18 +309,68 @@ def _learned_router(
     five errors or no correct predictions, it falls back to confidence ranking.
     """
 
-    signals = ("margin", "ood", "disagreement")
-    if calibration_errors.sum() < 5 or calibration_errors.all():
+    design = _router_design(reference, reference)
+    router = _fit_router(design, calibration_errors)
+    if router is None:
         return fallback
-    design = np.column_stack(
-        [_percentile(reference[name], reference[name]) for name in signals]
-    )
-    router = LogisticRegression(max_iter=1_000).fit(design, calibration_errors)
-    test_design = np.column_stack([test_percentiles[name] for name in signals])
+    test_design = np.column_stack([test_percentiles[name] for name in ROUTER_SIGNALS])
     return router.predict_proba(test_design)[:, 1]
 
 
+ROUTER_SIGNALS = ("margin", "ood", "disagreement")
+
+
+def _router_design(
+    reference: dict[str, np.ndarray], values: dict[str, np.ndarray]
+) -> np.ndarray:
+    return np.column_stack(
+        [_percentile(reference[name], values[name]) for name in ROUTER_SIGNALS]
+    )
+
+
+def _fit_router(design: np.ndarray, errors: np.ndarray):
+    """Fit the error-predicting router, or return None if errors are too few."""
+
+    if errors.sum() < 5 or errors.all():
+        return None
+    return LogisticRegression(max_iter=1_000).fit(design, errors)
+
+
+def choose_adaptive_router(
+    reference: dict[str, np.ndarray],
+    calibration_errors: np.ndarray,
+    seed: int,
+    budget: float = PRIMARY_BUDGET,
+) -> str:
+    """Pick confidence or the learned router using calibration data only.
+
+    The calibration split is halved; a router fitted on one half is compared
+    with confidence ranking on the other half, both ways round. The learned
+    router is chosen only if its mean error capture is higher.
+    """
+
+    design = _router_design(reference, reference)
+    margin = reference["margin"]
+    generator = np.random.default_rng(seed)
+    order = generator.permutation(len(calibration_errors))
+    halves = (order[: len(order) // 2], order[len(order) // 2 :])
+    gains = []
+    for fit_index, score_index in (halves, halves[::-1]):
+        router = _fit_router(design[fit_index], calibration_errors[fit_index])
+        if router is None or calibration_errors[score_index].sum() == 0:
+            return "confidence_only"
+        learned = router.predict_proba(design[score_index])[:, 1]
+        errors = calibration_errors[score_index]
+        gains.append(
+            error_capture(errors, learned, budget)
+            - error_capture(errors, margin[score_index], budget)
+        )
+    return "learned_router" if np.mean(gains) > 0 else "confidence_only"
+
+
 PRIMARY_MODELS = ("calibrated_forest", "logistic", "uncalibrated_boosting")
+# Boosting capacity ladder: rung -> (max_depth, max_iter).
+BOOSTING_LADDER = {1: (1, 10), 2: (2, 30), 3: (3, 60), 4: (6, 150), 5: (None, 300)}
 
 
 def _primary_model(name: str, templates: dict[str, object]):
@@ -332,6 +384,13 @@ def _primary_model(name: str, templates: dict[str, object]):
         return clone(templates["logistic"])
     if name == "uncalibrated_boosting":
         return clone(templates["boosting"])
+    if name.startswith("boosting_capacity_"):
+        depth, iterations = BOOSTING_LADDER[
+            int(name.removeprefix("boosting_capacity_"))
+        ]
+        return clone(templates["boosting"]).set_params(
+            max_depth=depth, max_iter=iterations, learning_rate=0.1
+        )
     if name.startswith("forest_depth_"):
         depth_text = name.removeprefix("forest_depth_")
         depth = None if depth_text == "full" else int(depth_text)
@@ -348,7 +407,7 @@ def run_repeat(
 ) -> RepeatOutcome:
     """Fit on train, reference signals on calibration, score the test split."""
 
-    from sklearn.metrics import balanced_accuracy_score
+    from sklearn.metrics import balanced_accuracy_score, brier_score_loss
 
     train_x, calibration_x, test_x, train_y, calibration_y, test_y = (
         split_for_condition(dataset.features, dataset.target, condition, seed)
@@ -400,7 +459,21 @@ def run_repeat(
     scores["ood_gate_then_confidence"] = (
         percentiles["ood"] >= OOD_GATE_PERCENTILE
     ).astype(float) + margin_rank
+    calibration_errors = (calibration_probability >= dataset.threshold).astype(
+        int
+    ) != calibration_y
+    adaptive_choice = choose_adaptive_router(reference, calibration_errors, seed)
+    scores["adaptive_router"] = scores[adaptive_choice]
+    family_brier = [
+        brier_score_loss(calibration_y, model.predict_proba(calibration_x)[:, 1])
+        for model in family.values()
+    ]
+    misfit = brier_score_loss(calibration_y, calibration_probability) - min(
+        family_brier
+    )
     return RepeatOutcome(
+        primary_misfit=float(misfit),
+        adaptive_choice=adaptive_choice,
         errors=errors,
         scores=scores,
         test_balanced_accuracy=float(balanced_accuracy_score(test_y, predicted)),

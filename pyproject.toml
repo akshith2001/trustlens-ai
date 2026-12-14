@@ -39,6 +39,7 @@ trustlens-pilot-materials = "trustlens.human_factors:main"
 trustlens-routing-experiment = "trustlens.routing_experiment:main"
 trustlens-confirmation-study = "trustlens.confirmation_study:main"
 trustlens-capacity-study = "trustlens.capacity_study:main"
+trustlens-generalisation-study = "trustlens.generalisation_study:main"
 trustlens-pilot-survey = "trustlens.pilot_toolkit:survey_main"
 trustlens-pilot-analysis = "trustlens.pilot_toolkit:analysis_main"
 

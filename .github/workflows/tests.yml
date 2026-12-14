@@ -80,6 +80,13 @@ jobs:
           --report routing-credit.md
           --figure routing-credit.png
 
+      - name: Run preregistered credit-domain generalisation test (G5)
+        if: matrix.python-version == '3.13'
+        run: >-
+          trustlens-generalisation-study --credit
+          --output generalisation-credit.json
+          --report generalisation-credit.md
+
       - name: Upload credit routing evidence
         if: matrix.python-version == '3.13'
         uses: actions/upload-artifact@v7
@@ -89,6 +96,8 @@ jobs:
             routing-credit.json
             routing-credit.md
             routing-credit.png
+            generalisation-credit.json
+            generalisation-credit.md
 
       - name: Verify locked evidence is unchanged
         run: >-

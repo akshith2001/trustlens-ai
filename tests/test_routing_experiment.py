@@ -73,7 +73,9 @@ def test_unknown_condition_is_rejected() -> None:
 
 def test_repeat_produces_every_score_and_oracle_is_perfect() -> None:
     outcome = run_repeat(_small_dataset(), "in_distribution", 3)
-    assert set(outcome.scores) == set(ROUTING_SCORES) | set(routing.EXPLORATORY_SCORES)
+    assert set(outcome.scores) == set(ROUTING_SCORES) | set(
+        routing.EXPLORATORY_SCORES
+    ) | {"adaptive_router"}
     assert all(len(v) == len(outcome.errors) for v in outcome.scores.values())
     budget = outcome.errors.mean()
     assert error_capture(outcome.errors, outcome.scores["oracle"], budget) == 1.0
