@@ -6,6 +6,12 @@ materials, not for proving that the evidence contract works.
 
 ## 1. Before you start
 
+Ready-to-edit materials:
+[`recruitment_message.md`](recruitment_message.md),
+[`information_sheet.md`](information_sheet.md) and
+[`ethics_checklist.md`](ethics_checklist.md). Work through the checklist
+before recruiting anyone.
+
 - Ask your university or supervisor whether this pilot needs ethics review.
   Collect no data before you have that answer.
 - Recruit 6–12 consenting adults, about the same number per arm. Friends and

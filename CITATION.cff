@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use TrustLens AI, please cite this software."
 title: "TrustLens AI: Human-Governed Machine Learning for Reliability-Aware Risk Classification"
 type: software
-version: 0.8.0
+version: 0.8.1
 date-released: 2026-12-14
 authors:
   - family-names: Moharampudi

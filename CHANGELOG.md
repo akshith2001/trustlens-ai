@@ -2,6 +2,18 @@
 
 All notable research-software changes are documented here.
 
+## 0.8.1 - 2026-12-14
+
+### Added
+
+- `trustlens.governance_candidate`: a tested, explicitly unlocked candidate
+  policy implementing the routing findings. Drift pauses the system, OOD
+  records use a separate audit queue and capacity, the review budget is filled
+  by the adaptive router, and every allocation records its reason. The locked
+  policy and the API are unchanged.
+- Pilot recruitment pack: recruitment message, participant information sheet
+  and an ethics and data-protection checklist in `docs/pilot/`.
+
 ## 0.8.0 - 2026-12-14
 
 ### Added

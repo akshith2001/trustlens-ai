@@ -7,7 +7,7 @@
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22664688.svg)](https://doi.org/10.5281/zenodo.22664688)
 
-Version 0.8.0 · Python 3.11+
+Version 0.8.1 · Python 3.11+
 
 **Live research dashboard:**
 [trustlens-governance-ai.streamlit.app](https://trustlens-governance-ai.streamlit.app/)
@@ -47,7 +47,7 @@ will evaluate computer-vision anomaly detection.
 | Most robust finding | An OOD-first review gate caught clearly fewer errors than confidence in 23 of 25 confirmation cells |
 | Independent credit-domain validation | 9,871 FICO HELOC records; approximately 0.73 balanced accuracy and 0.80 ROC AUC |
 | Locked historical holdout | 0.833 higher-risk recall; weighted error cost reduced from 300 to 123, with 73 false positives |
-| Verification | 128 automated tests; at least 90% statement coverage enforced in CI; Tests, CodeQL and container CI |
+| Verification | 136 automated tests; at least 90% statement coverage enforced in CI; Tests, CodeQL and container CI |
 | Governance | Authenticated API, governed thresholds, drift/OOD screening, human-review rules and chained audit records |
 | Human factors | 15 synthetic vignettes, a three-arm pilot design with an answer-leak fix, an offline survey and an aggregate-only analysis tool; no participants yet |
 | Reproducibility | Versioned benchmark artifacts, dataset checksums, model registry, experiment ledger, SBOM and citation metadata |
@@ -189,7 +189,11 @@ available. See
 and reproduce with `trustlens-generalisation-study`.
 
 The locked governance rules are unchanged until new development evidence
-supports a change. Each limitation of the original experiment and how it was
+supports a change. The findings are implemented as an explicit **candidate
+policy** in `trustlens.governance_candidate`, which is not locked and not used by
+the API. Drift still pauses everything. OOD records go to a separate audit queue
+with its own capacity. The review budget is filled by the adaptive router, and
+every allocation records its reason and router. Each limitation of the original experiment and how it was
 handled is listed in
 [`reports/Routing_Experiment_Report.md`](reports/Routing_Experiment_Report.md).
 
@@ -355,11 +359,12 @@ recorded in [`CHANGELOG.md`](CHANGELOG.md). TrustLens AI is available under the
 | One primary model | Logistic regression plus forest and boosting capacity ladders |
 | No measure of fit | Misfit gap confirmed as a predictor of when extra signals help |
 | Proposed policy untested | Adaptive router tested: never worse than confidence in 59 cells |
-| Human factors untested | Answer leak in the contract arm fixed before data collection. Offline survey and aggregate-only analysis are ready; participants still needed |
+| Human factors untested | Answer leak fixed before data collection. Survey, analysis, recruitment message, information sheet and ethics checklist are ready in [`docs/pilot/`](docs/pilot/README.md); participants still needed |
 | Reviewer behaviour simulated | Sensitivity analysis only, until the pilot runs |
 | Old, small credit dataset (1973–75, 200-record holdout) | Open. Needs contemporary data under a licence that allows research use |
 | No dated (temporal) validation | Open. Same dependency |
 | Protected-group fairness | Open. The source data cannot support it; subgroup checks are diagnostics only |
+| Locked rules don't use the findings | Partly addressed. A tested candidate policy implements them; locking it needs development evidence on real credit data |
 | Monitoring has no live traffic | Open. Infrastructure is tested but not deployed |
 | No peer review | Open. Preprints on Zenodo; `.zenodo.json` and [`docs/RELEASING.md`](docs/RELEASING.md) archive each release automatically |
 
