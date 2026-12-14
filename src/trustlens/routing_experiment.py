@@ -332,6 +332,11 @@ def _primary_model(name: str, templates: dict[str, object]):
         return clone(templates["logistic"])
     if name == "uncalibrated_boosting":
         return clone(templates["boosting"])
+    if name.startswith("forest_depth_"):
+        depth_text = name.removeprefix("forest_depth_")
+        depth = None if depth_text == "full" else int(depth_text)
+        forest = clone(templates["forest"]).set_params(max_depth=depth)
+        return CalibratedClassifierCV(estimator=forest, method="sigmoid", cv=3)
     raise ValueError(f"unknown primary model: {name}")
 
 

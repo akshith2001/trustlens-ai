@@ -99,10 +99,14 @@ def _verdict(interval: list[float]) -> str:
 
 
 def evaluate_cell(
-    dataset: RoutingDataset, condition: str, model: str, repeats: int
+    dataset: RoutingDataset,
+    condition: str,
+    model: str,
+    repeats: int,
+    seed_offset: int = SEED_OFFSET,
 ) -> dict[str, object]:
     outcomes = [
-        run_repeat(dataset, condition, SEED_OFFSET + repeat, primary_model=model)
+        run_repeat(dataset, condition, seed_offset + repeat, primary_model=model)
         for repeat in range(repeats)
     ]
 
@@ -116,6 +120,9 @@ def evaluate_cell(
         "primary_model": model,
         "mean_test_errors": round(mean_errors, 2),
         "eligible": mean_errors >= MIN_ERRORS_PER_REPEAT,
+        "primary_balanced_accuracy": round(
+            float(np.mean([o.test_balanced_accuracy for o in outcomes])), 6
+        ),
         "confidence_capture": round(
             float(np.nanmean([capture(o, "confidence_only") for o in outcomes])), 6
         ),
