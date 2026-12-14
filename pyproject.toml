@@ -37,6 +37,7 @@ trustlens-reference-benchmark = "trustlens.reference_benchmark:main"
 trustlens-external-validation = "trustlens.external_validation:main"
 trustlens-pilot-materials = "trustlens.human_factors:main"
 trustlens-routing-experiment = "trustlens.routing_experiment:main"
+trustlens-confirmation-study = "trustlens.confirmation_study:main"
 
 [project.optional-dependencies]
 dev = [

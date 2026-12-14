@@ -318,7 +318,29 @@ def _learned_router(
     return router.predict_proba(test_design)[:, 1]
 
 
-def run_repeat(dataset: RoutingDataset, condition: str, seed: int) -> RepeatOutcome:
+PRIMARY_MODELS = ("calibrated_forest", "logistic", "uncalibrated_boosting")
+
+
+def _primary_model(name: str, templates: dict[str, object]):
+    """Return the model whose probabilities define predictions and confidence."""
+
+    if name == "calibrated_forest":
+        return CalibratedClassifierCV(
+            estimator=clone(templates["forest"]), method="sigmoid", cv=3
+        )
+    if name == "logistic":
+        return clone(templates["logistic"])
+    if name == "uncalibrated_boosting":
+        return clone(templates["boosting"])
+    raise ValueError(f"unknown primary model: {name}")
+
+
+def run_repeat(
+    dataset: RoutingDataset,
+    condition: str,
+    seed: int,
+    primary_model: str = "calibrated_forest",
+) -> RepeatOutcome:
     """Fit on train, reference signals on calibration, score the test split."""
 
     from sklearn.metrics import balanced_accuracy_score
@@ -327,9 +349,7 @@ def run_repeat(dataset: RoutingDataset, condition: str, seed: int) -> RepeatOutc
         split_for_condition(dataset.features, dataset.target, condition, seed)
     )
     family_templates = _models(seed)
-    primary = CalibratedClassifierCV(
-        estimator=clone(family_templates["forest"]), method="sigmoid", cv=3
-    ).fit(train_x, train_y)
+    primary = _primary_model(primary_model, family_templates).fit(train_x, train_y)
     family = {
         name: clone(template).fit(train_x, train_y)
         for name, template in family_templates.items()
