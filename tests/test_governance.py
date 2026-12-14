@@ -42,3 +42,10 @@ def test_invalid_probability_is_rejected() -> None:
         assert "probability" in str(error)
     else:
         raise AssertionError("Expected invalid probability to be rejected")
+
+
+def test_governance_review_band_includes_its_lower_boundary() -> None:
+    action, _ = determine_governance_action(
+        0.15, drift_auc=0.5, is_out_of_distribution=False
+    )
+    assert action == "human_review_required"

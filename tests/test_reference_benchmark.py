@@ -27,7 +27,9 @@ def test_recall_gap_and_invalid_folds() -> None:
         run_reference_benchmark(folds=1)
 
 
-def test_reference_benchmark_and_outputs(tmp_path) -> None:
+def test_reference_benchmark_and_outputs(tmp_path, monkeypatch) -> None:
+    # Keep this small benchmark independent of host CPU discovery.
+    monkeypatch.setenv("LOKY_MAX_CPU_COUNT", "1")
     payload = run_reference_benchmark(folds=2)
     assert payload["schema_version"] == "1.0"
     assert len(payload["results"]) == 8

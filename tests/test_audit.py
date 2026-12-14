@@ -91,3 +91,14 @@ def test_invalid_audit_values_are_rejected() -> None:
             action="review",
             reason="reason",
         )
+
+
+def test_append_rejects_tampered_record_before_writing(tmp_path) -> None:
+    path = tmp_path / "audit.jsonl"
+    first = _record()
+    append_audit_record(path, first)
+    original = path.read_bytes()
+    tampered = replace(_record(first.record_hash), reason="changed")
+    with pytest.raises(ValueError, match="New audit record failed integrity"):
+        append_audit_record(path, tampered)
+    assert path.read_bytes() == original

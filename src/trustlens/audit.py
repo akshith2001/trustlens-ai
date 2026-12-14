@@ -7,9 +7,12 @@ import json
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
+from string import hexdigits
+from threading import Lock
 
 AUDIT_SCHEMA_VERSION = "1.0"
 GENESIS_HASH = "0" * 64
+_append_lock = Lock()
 
 
 @dataclass(frozen=True)
@@ -66,16 +69,17 @@ def create_audit_record(
 
     if not record_id or not model_name or not model_version or not reason:
         raise ValueError("record, model, version and reason fields must be non-empty")
-    if len(input_digest) != 64 or len(previous_record_hash) != 64:
+    if any(
+        len(digest) != 64 or not all(char in hexdigits for char in digest)
+        for digest in (input_digest, previous_record_hash)
+    ):
         raise ValueError(
             "input and previous-record digests must be SHA-256 hex strings"
         )
     try:
-        int(input_digest, 16)
-        int(previous_record_hash, 16)
         parsed_timestamp = datetime.fromisoformat(timestamp_utc.replace("Z", "+00:00"))
     except ValueError as error:
-        raise ValueError("Invalid digest or ISO-8601 timestamp") from error
+        raise ValueError("Invalid ISO-8601 timestamp") from error
     if parsed_timestamp.utcoffset() is None:
         raise ValueError("timestamp_utc must include a UTC offset")
     if not 0.0 <= probability <= 1.0 or not 0.0 <= drift_auc <= 1.0:
@@ -114,20 +118,26 @@ def verify_audit_chain(records: list[GovernanceAuditRecord]) -> bool:
 
 
 def append_audit_record(path: Path, record: GovernanceAuditRecord) -> None:
-    """Append one canonical JSON Lines record after validating the existing chain."""
+    """Validate and append a JSON Lines record within one writer process."""
 
-    existing: list[GovernanceAuditRecord] = []
-    if path.exists():
-        existing = [
-            GovernanceAuditRecord(**json.loads(line))
-            for line in path.read_text(encoding="utf-8").splitlines()
-            if line.strip()
-        ]
-    if not verify_audit_chain(existing):
-        raise ValueError("Existing audit chain failed integrity verification")
-    expected_previous = existing[-1].record_hash if existing else GENESIS_HASH
-    if record.previous_record_hash != expected_previous:
-        raise ValueError("New record does not extend the current audit chain")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a", encoding="utf-8", newline="\n") as stream:
-        stream.write(json.dumps(record.to_dict(), sort_keys=True) + "\n")
+    with _append_lock:
+        existing: list[GovernanceAuditRecord] = []
+        if path.exists():
+            existing = [
+                GovernanceAuditRecord(**json.loads(line))
+                for line in path.read_text(encoding="utf-8").splitlines()
+                if line.strip()
+            ]
+        if not verify_audit_chain(existing):
+            raise ValueError("Existing audit chain failed integrity verification")
+        expected_previous = existing[-1].record_hash if existing else GENESIS_HASH
+        if record.previous_record_hash != expected_previous:
+            raise ValueError("New record does not extend the current audit chain")
+        payload = record.to_dict()
+        observed_hash = payload.pop("record_hash")
+        if _record_hash(payload) != observed_hash:
+            raise ValueError("New audit record failed integrity verification")
+        payload["record_hash"] = observed_hash
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8", newline="\n") as stream:
+            stream.write(json.dumps(payload, sort_keys=True) + "\n")

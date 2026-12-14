@@ -38,6 +38,16 @@ def expected_calibration_error(
 ) -> float:
     """Calculate weighted absolute confidence error over equal-width bins."""
 
+    if bins < 1:
+        raise ValueError("bins must be positive")
+    actual = np.asarray(actual)
+    probabilities = np.asarray(probabilities)
+    if actual.ndim != 1 or actual.shape != probabilities.shape or actual.size == 0:
+        raise ValueError("actual and probabilities must be nonempty aligned vectors")
+    if not np.isin(actual, (0, 1)).all():
+        raise ValueError("actual must contain binary labels")
+    if not ((0 <= probabilities) & (probabilities <= 1)).all():
+        raise ValueError("probabilities must be between 0 and 1")
     boundaries = np.linspace(0.0, 1.0, bins + 1)
     total = len(actual)
     error = 0.0

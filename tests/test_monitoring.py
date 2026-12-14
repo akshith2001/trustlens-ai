@@ -25,3 +25,10 @@ def test_monitoring_validates_inputs() -> None:
     monitor = GovernanceMonitor()
     with pytest.raises(ValueError):
         monitor.record(probability=2, drift_auc=0.5, is_ood=False, action="bad")
+
+
+def test_monitor_rejects_unusable_alert_thresholds() -> None:
+    with pytest.raises(ValueError, match="alert thresholds"):
+        GovernanceMonitor(drift_alert_threshold=float("nan"))
+    with pytest.raises(ValueError, match="alert thresholds"):
+        GovernanceMonitor(ood_rate_alert_threshold=1.1)
