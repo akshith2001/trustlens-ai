@@ -27,7 +27,7 @@ dependencies = [
     "scikit-learn>=1.9.1",
     "scipy>=1.13",
     "streamlit>=1.62",
-    "uvicorn>=0.41",
+    "uvicorn>=0.53.0",
 ]
 
 [project.scripts]
