@@ -14,13 +14,14 @@ from pathlib import Path
 
 import numpy as np
 from scipy.stats import binomtest, spearmanr
-from sklearn.datasets import load_digits, make_classification
+from sklearn.datasets import make_classification
 
-from trustlens.confirmation_study import evaluate_cell
+from trustlens.confirmation_study import _load_digits_compat, evaluate_cell
 from trustlens.routing_experiment import (
     CONDITIONS,
     PRIMARY_BUDGET,
     RoutingDataset,
+    _fmt_capture,
     _fmt_interval,
 )
 
@@ -67,7 +68,7 @@ def capacity_datasets() -> list[RoutingDataset]:
         class_sep=0.7,
         random_state=2032,
     )
-    digits = load_digits()
+    digits = _load_digits_compat()
     return [
         RoutingDataset(
             "synthetic_capacity_clusters", *clusters, 0.5, "4,000 synthetic records"
@@ -252,11 +253,11 @@ def build_report(payload: dict[str, object]) -> str:
         lines.append(
             f"| {c['dataset']} | {c['condition']} | {c['primary_model']} | "
             f"{c['primary_balanced_accuracy']:.3f} | {c['mean_test_errors']:.0f} | "
-            f"{'yes' if c['eligible'] else 'no'} | {c['confidence_capture']:.3f} | "
-            f"{c['learned_router']['difference']:+.3f} "
+            f"{'yes' if c['eligible'] else 'no'} | {_fmt_capture(c['confidence_capture'])} | "
+            f"{_fmt_capture(c['learned_router']['difference'], '+.3f')} "
             f"{_fmt_interval(c['learned_router']['ci95'])} | "
-            f"{c['governance_composite']['difference']:+.3f} | "
-            f"{c['ood_gate_then_confidence']['difference']:+.3f} |"
+            f"{_fmt_capture(c['governance_composite']['difference'], '+.3f')} | "
+            f"{_fmt_capture(c['ood_gate_then_confidence']['difference'], '+.3f')} |"
         )
     lines += [
         "",

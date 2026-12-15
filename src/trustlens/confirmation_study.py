@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import platform
+import warnings
 from importlib.metadata import version
 from pathlib import Path
 
@@ -20,6 +21,8 @@ from trustlens.routing_experiment import (
     PRIMARY_BUDGET,
     PRIMARY_MODELS,
     RoutingDataset,
+    _capture_stat,
+    _fmt_capture,
     _fmt_interval,
     _repeat_interval,
     error_capture,
@@ -38,6 +41,19 @@ HYPOTHESES = {
     "H3": "The learned router is not clearly better than confidence",
     "H4": "H1 holds for every primary model, not just the forest",
 }
+
+
+def _load_digits_compat():
+    # The upstream loader assigns ndarray.shape under NumPy 2.5.
+    # Scope this compatibility exception to that specific loader warning.
+    with warnings.catch_warnings():
+        warnings.filterwarnings(
+            "ignore",
+            message=r"Setting the shape on a NumPy array has been deprecated",
+            category=DeprecationWarning,
+            module=r"sklearn\.datasets\._base",
+        )
+        return load_digits()
 
 
 def confirmation_datasets() -> list[RoutingDataset]:
@@ -63,7 +79,7 @@ def confirmation_datasets() -> list[RoutingDataset]:
         class_sep=0.5,
         random_state=2028,
     )
-    digits = load_digits()
+    digits = _load_digits_compat()
     return [
         RoutingDataset(
             "synthetic_confirm_imbalanced",
@@ -87,10 +103,10 @@ def confirmation_datasets() -> list[RoutingDataset]:
     ]
 
 
-def _verdict(interval: list[float]) -> str:
+def _verdict(interval: list[float] | None) -> str:
+    if not interval or not all(np.isfinite(interval)):
+        return "unavailable"
     low, high = interval
-    if np.isnan(low):
-        return "no clear difference"
     if high < 0:
         return "worse"
     if low > 0:
@@ -113,18 +129,20 @@ def evaluate_cell(
     def capture(outcome, name: str) -> float:
         return error_capture(outcome.errors, outcome.scores[name], PRIMARY_BUDGET)
 
-    mean_errors = float(np.mean([o.errors.sum() for o in outcomes]))
+    test_error_counts = [int(o.errors.sum()) for o in outcomes]
+    mean_errors = float(np.mean(test_error_counts))
     cell: dict[str, object] = {
         "dataset": dataset.name,
         "condition": condition,
         "primary_model": model,
         "mean_test_errors": round(mean_errors, 2),
-        "eligible": mean_errors >= MIN_ERRORS_PER_REPEAT,
+        "eligible": mean_errors >= MIN_ERRORS_PER_REPEAT
+        and sum(count > 0 for count in test_error_counts) >= 2,
         "primary_balanced_accuracy": round(
             float(np.mean([o.test_balanced_accuracy for o in outcomes])), 6
         ),
-        "confidence_capture": round(
-            float(np.nanmean([capture(o, "confidence_only") for o in outcomes])), 6
+        "confidence_capture": _capture_stat(
+            [capture(o, "confidence_only") for o in outcomes]
         ),
     }
     for name in CHALLENGERS:
@@ -133,7 +151,7 @@ def evaluate_cell(
         ]
         interval = _repeat_interval(differences)
         cell[name] = {
-            "difference": round(float(np.nanmean(differences)), 6),
+            "difference": _capture_stat(differences),
             "ci95": interval,
             "verdict": _verdict(interval),
         }
@@ -250,7 +268,7 @@ def build_report(payload: dict[str, object]) -> str:
             "Differences are router capture minus confidence capture, with 95% "
             f"t-intervals across {payload['repeats']} repeats. Cells with fewer "
             f"than {payload['min_errors_per_repeat']} test errors per repeat are "
-            "marked ineligible and excluded from the verdicts.",
+            "marked ineligible, as are cells with fewer than two repeats with errors.",
             "",
             "| Dataset | Model | Condition | Errors | Eligible | Confidence | "
             "Composite Δ (CI) | OOD gate Δ (CI) | Learned Δ (CI) |",
@@ -259,13 +277,13 @@ def build_report(payload: dict[str, object]) -> str:
     )
     for cell in payload["cells"]:
         parts = [
-            f"{cell[name]['difference']:+.3f} {_fmt_interval(cell[name]['ci95'])}"
+            f"{_fmt_capture(cell[name]['difference'], '+.3f')} {_fmt_interval(cell[name]['ci95'])}"
             for name in CHALLENGERS
         ]
         lines.append(
             f"| {cell['dataset']} | {cell['primary_model']} | {cell['condition']} | "
             f"{cell['mean_test_errors']:.0f} | {'yes' if cell['eligible'] else 'no'} | "
-            f"{cell['confidence_capture']:.3f} | " + " | ".join(parts) + " |"
+            f"{_fmt_capture(cell['confidence_capture'])} | " + " | ".join(parts) + " |"
         )
     lines.extend(
         [
@@ -315,7 +333,8 @@ def main() -> None:
     payload = run_confirmation_study(repeats=args.repeats)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
-        json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n",
+        encoding="utf-8",
     )
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(build_report(payload), encoding="utf-8")

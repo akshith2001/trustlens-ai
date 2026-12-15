@@ -15,12 +15,15 @@ from pathlib import Path
 
 import numpy as np
 from scipy.stats import binomtest, spearmanr
-from sklearn.datasets import load_digits, make_classification
+from sklearn.datasets import make_classification
 
+from trustlens.confirmation_study import _load_digits_compat, _verdict
 from trustlens.routing_experiment import (
     CONDITIONS,
     PRIMARY_BUDGET,
     RoutingDataset,
+    _capture_stat,
+    _fmt_capture,
     _fmt_interval,
     _repeat_interval,
     error_capture,
@@ -45,7 +48,7 @@ ROUTERS = ("learned_router", "adaptive_router")
 HYPOTHESES = {
     "G1": "Learned-router gain falls as boosting capacity rises",
     "G2": "Misfit gap predicts learned-router gain",
-    "G3": "The adaptive router is safe",
+    "G3": "The adaptive router is clearly worse in at most 10% of eligible cells",
     "G4": "The adaptive router helps",
 }
 CREDIT_HYPOTHESIS = {
@@ -75,7 +78,7 @@ def generalisation_datasets() -> list[RoutingDataset]:
         class_sep=0.7,
         random_state=2042,
     )
-    digits = load_digits()
+    digits = _load_digits_compat()
     return [
         RoutingDataset("synthetic_general_a", *a, 0.5, "4,000 synthetic records"),
         RoutingDataset(
@@ -103,13 +106,6 @@ def heloc_routing_dataset() -> RoutingDataset:
     )
 
 
-def _verdict(interval: list[float]) -> str:
-    low, high = interval
-    if np.isnan(low):
-        return "no clear difference"
-    return "worse" if high < 0 else "better" if low > 0 else "no clear difference"
-
-
 def evaluate_cell(
     dataset: RoutingDataset, condition: str, model: str, repeats: int
 ) -> dict[str, object]:
@@ -121,13 +117,15 @@ def evaluate_cell(
     def capture(outcome, name: str) -> float:
         return error_capture(outcome.errors, outcome.scores[name], PRIMARY_BUDGET)
 
-    mean_errors = float(np.mean([o.errors.sum() for o in outcomes]))
+    test_error_counts = [int(o.errors.sum()) for o in outcomes]
+    mean_errors = float(np.mean(test_error_counts))
     cell: dict[str, object] = {
         "dataset": dataset.name,
         "condition": condition,
         "primary_model": model,
         "mean_test_errors": round(mean_errors, 2),
-        "eligible": mean_errors >= MIN_ERRORS_PER_REPEAT,
+        "eligible": mean_errors >= MIN_ERRORS_PER_REPEAT
+        and sum(count > 0 for count in test_error_counts) >= 2,
         "primary_balanced_accuracy": round(
             float(np.mean([o.test_balanced_accuracy for o in outcomes])), 6
         ),
@@ -135,8 +133,8 @@ def evaluate_cell(
         "adaptive_chose_learned": int(
             sum(o.adaptive_choice == "learned_router" for o in outcomes)
         ),
-        "confidence_capture": round(
-            float(np.nanmean([capture(o, "confidence_only") for o in outcomes])), 6
+        "confidence_capture": _capture_stat(
+            [capture(o, "confidence_only") for o in outcomes]
         ),
     }
     for name in ROUTERS:
@@ -145,7 +143,7 @@ def evaluate_cell(
         ]
         interval = _repeat_interval(differences)
         cell[name] = {
-            "gain": round(float(np.nanmean(differences)), 6),
+            "gain": _capture_stat(differences),
             "ci95": interval,
             "verdict": _verdict(interval),
         }
@@ -248,15 +246,19 @@ def decide_credit(cells: list[dict[str, object]]) -> dict[str, dict[str, object]
         comparisons[condition] = {
             "depth_1_gain": shallow,
             "unlimited_gain": deep,
-            "shallow_exceeds_deep": shallow > deep,
+            "shallow_exceeds_deep": shallow is not None
+            and deep is not None
+            and shallow > deep,
         }
-    adaptive_worse = sum(c["adaptive_router"]["verdict"] == "worse" for c in cells)
+    adaptive_verdicts = [c["adaptive_router"]["verdict"] for c in cells]
+    adaptive_worse = adaptive_verdicts.count("worse")
     return {
         "G5": {
             "comparisons": comparisons,
             "adaptive_worse_cells": adaptive_worse,
             "confirmed": all(v["shallow_exceeds_deep"] for v in comparisons.values())
-            and adaptive_worse == 0,
+            and adaptive_worse == 0
+            and "unavailable" not in adaptive_verdicts,
         }
     }
 
@@ -327,9 +329,9 @@ def _cell_table(cells: list[dict[str, object]]) -> list[str]:
         lines.append(
             f"| {c['dataset']} | {c['condition']} | {c['primary_model']} | "
             f"{c['misfit_gap']:+.4f} | {c['mean_test_errors']:.0f} | "
-            f"{'yes' if c['eligible'] else 'no'} | {c['confidence_capture']:.3f} | "
-            f"{c['learned_router']['gain']:+.3f} {_fmt_interval(c['learned_router']['ci95'])} | "
-            f"{c['adaptive_router']['gain']:+.3f} {_fmt_interval(c['adaptive_router']['ci95'])} | "
+            f"{'yes' if c['eligible'] else 'no'} | {_fmt_capture(c['confidence_capture'])} | "
+            f"{_fmt_capture(c['learned_router']['gain'], '+.3f')} {_fmt_interval(c['learned_router']['ci95'])} | "
+            f"{_fmt_capture(c['adaptive_router']['gain'], '+.3f')} {_fmt_interval(c['adaptive_router']['ci95'])} | "
             f"{c['adaptive_chose_learned']} |"
         )
     return lines
@@ -354,7 +356,7 @@ def _evidence(key: str, decision: dict[str, object]) -> str:
     if key == "G4":
         return f"clearly better in {decision['better_cells']} of {decision['eligible_cells']} cells"
     parts = "; ".join(
-        f"{condition}: depth 1 {v['depth_1_gain']:+.3f} vs unlimited {v['unlimited_gain']:+.3f}"
+        f"{condition}: depth 1 {_fmt_capture(v['depth_1_gain'], '+.3f')} vs unlimited {_fmt_capture(v['unlimited_gain'], '+.3f')}"
         for condition, v in decision["comparisons"].items()
     )
     return (

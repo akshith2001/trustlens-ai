@@ -70,6 +70,9 @@ def _write(path: Path, rows: list[dict[str, str]], fields=toolkit.RESPONSE_FIELD
         ({"vignette_id": "Z99"}, "unknown vignette"),
         ({"selected_action": "approve"}, "unknown action"),
         ({"confidence": "9"}, "confidence"),
+        ({"participant_code": " "}, "participant code"),
+        ({"seconds": "nan"}, "seconds"),
+        ({"seconds": "-1"}, "seconds"),
     ],
 )
 def test_invalid_rows_are_rejected(tmp_path, change, message) -> None:

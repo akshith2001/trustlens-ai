@@ -190,7 +190,7 @@ def test_residual_error_rate_after_review() -> None:
 def test_repeat_interval() -> None:
     low, high = routing._repeat_interval([0.1, 0.2, 0.3])
     assert low < 0.2 < high
-    assert all(np.isnan(v) for v in routing._repeat_interval([0.1]))
+    assert routing._repeat_interval([0.1]) is None
     assert routing._fmt_interval([float("nan"), 1.0]) == "n/a"
     assert routing._fmt_interval([-0.1, 0.2]) == "[-0.100, +0.200]"
 
@@ -240,3 +240,49 @@ def test_report_marks_credit_addressed_when_included() -> None:
         population_check=False,
     )
     assert "South German Credit is included in this run" in build_report(payload)
+
+
+def test_zero_error_routing_writes_null_and_preserves_residual_risk(
+    tmp_path, monkeypatch
+) -> None:
+    scores = {
+        name: np.arange(20) for name in (*ROUTING_SCORES, *routing.EXPLORATORY_SCORES)
+    }
+    perfect = routing.RepeatOutcome(np.zeros(20, dtype=bool), scores, 1.0)
+    monkeypatch.setattr(routing, "run_repeat", lambda *_args, **_kwargs: perfect)
+    payload = run_routing_experiment(
+        repeats=2, resamples=10, datasets=[_small_dataset()]
+    )
+    output, report, figure = (
+        tmp_path / "routing.json",
+        tmp_path / "routing.md",
+        tmp_path / "routing.png",
+    )
+    write_outputs(payload, output, report, figure)
+    for result in json.loads(output.read_text(encoding="utf-8"))["results"]:
+        score = result["scores"]["confidence_only"]
+        assert score["error_capture_20pct_mean"] is None
+        assert score["automated_error_rate_20pct_mean"] == 0.0
+        comp = result["comparisons_vs_confidence_only"]["governance_composite"]
+        assert comp["error_capture_difference_ci95"] is None
+        assert comp["aurc_difference_ci95"] == [0.0, 0.0]
+        assert (
+            result["exploratory_vs_confidence_only"]["learned_router"][
+                "error_capture_difference_repeat_ci95"
+            ]
+            is None
+        )
+    assert "Error capture was unavailable in 3 cells." in report.read_text(
+        encoding="utf-8"
+    )
+    assert figure.stat().st_size > 0
+
+
+def test_paired_bootstrap_skips_zero_error_draws() -> None:
+    errors = np.array([True] + [False] * 19)
+    scores = {"good": -np.arange(20), "bad": np.arange(20)}
+    outcome = routing.RepeatOutcome(errors, scores, 0.95)
+    interval = routing._paired_bootstrap(
+        [outcome], lambda e, s: error_capture(e, s, 0.2), "good", "bad", 50, 42
+    )
+    assert interval == [1.0, 1.0]

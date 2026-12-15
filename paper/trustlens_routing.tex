@@ -47,11 +47,10 @@ forests, and its gain fell with capacity in 9 of 9 groups. The pattern
 replicated for gradient boosting. A misfit gap computed only from calibration
 data predicted when extra signals help (Spearman $\rho = +0.62$,
 $p = 0.0001$). An adaptive router that chooses between confidence and the
-learned combination using calibration data alone was never clearly worse than
-confidence in 59 preregistered settings. It kept 12 of the learned router's 13
-clear wins and none of its 7 clear losses. Calibrated confidence is therefore
-enough for flexible models but not for the constrained models that high-stakes
-settings often prefer.
+learned combination using calibration data alone improved error capture in
+12 of 59 eligible settings and showed no clear loss under the study's
+interval-based criterion. This benchmark measured error capture at a fixed
+review budget. Operational safety and non-inferiority were outside its scope.
 \end{abstract}
 
 \section{Introduction}
@@ -78,16 +77,16 @@ Our contributions are:
   \item a direct test of blended reliability signals against confidence-only
         review, with a negative primary result (\S\ref{sec:study1});
   \item a preregistered confirmation showing that the answer depends on the
-        primary model, and that OOD-first review is consistently harmful
+        primary model, and that OOD-first review usually captures fewer errors
         (\S\ref{sec:study2});
   \item two preregistered capacity studies showing that the value of extra
         signals falls with model capacity, together with a calibration-only
         misfit measure that predicts it (\S\ref{sec:study3}--\ref{sec:study4});
-  \item an adaptive routing policy that captures the gains without measurable
-        harm (\S\ref{sec:study4}).
+  \item an adaptive routing policy that improves error capture in some settings
+        and has no clear losses in this benchmark (\S\ref{sec:study4}).
 \end{itemize}
-All code, preregistrations and results are public; each preregistration is
-committed to version control before its results.
+The accompanying source includes the study protocols and result files. The
+supplied patch history places each protocol before its result commit.
 
 \section{Related work}
 
@@ -163,7 +162,7 @@ Study & Design & Key result & Status \\
 1 & Composite vs confidence, 9 cells & Worse in 6, never better & Declared in advance \\
 2 & Unseen data, 3 primary models & OOD gate worse in 23 of 25 & Preregistered \\
 3 & Forest depth 1--$\infty$, 52 cells & Gain falls with depth in 9 of 9 groups & Preregistered, 3 of 4 confirmed \\
-4 & Boosting ladder, misfit, adaptive & Adaptive never worse in 59 cells & Preregistered, 3 of 4 confirmed \\
+4 & Boosting ladder, misfit, adaptive & Adaptive: 12 clear gains, 0 clear losses & Preregistered, 3 of 4 confirmed \\
 \bottomrule
 \end{tabular}
 \caption{Overview of the four routing studies.}
@@ -239,7 +238,7 @@ repeats. The gain falls with depth in every dataset and condition.}
 \label{fig:capacity}
 \end{figure}
 
-\subsection{Study 4: generalisation, a fit measure and a safe policy}
+\subsection{Study 4: generalisation, a fit measure and an adaptive policy}
 \label{sec:study4}
 
 A third preregistration tested a second model family, a better measure of fit
@@ -253,30 +252,28 @@ was positive within all three datasets (+0.70, +0.65 and +0.28).
 
 The adaptive router was never clearly worse than confidence in 59 eligible
 cells. It was clearly better in 12 (20\%), short of the preregistered 25\%
-threshold. A descriptive breakdown explains the miss. The learned router was
+threshold. The absence of clear losses does not establish non-inferiority or
+operational safety. For comparison, the learned router was
 clearly better than confidence in 13 cells and clearly worse in 7; the adaptive
 policy kept 12 of the wins and none of the losses, and its mean gain (+0.023)
 exceeded the learned router's (+0.018). Most cells use flexible models, where
-there is no gain to capture, so the 25\% threshold was too high for a policy
-designed to act only where it helps.
+the observed gains were smaller. This breakdown is exploratory.
 
 \section{Discussion}
 
-\textbf{Implications.} For flexible, well-fitted models, calibrated confidence
-is a sufficient guide to where a review budget should go; combining it with
-unusualness signals spends review capacity on records the model usually gets
-right. For constrained models, which high-stakes guidance often
-favours~\cite{rudin2019stop}, confidence misses error information that
-disagreement with more flexible models can recover. Because the misfit gap and
-the adaptive choice need only calibration data, a deployment can decide which
-regime it is in before routing live cases. Individual OOD flags should not draw
-on the review budget. If they are kept, for example for accountability on
-unsupported inputs, they need separate capacity and their own justification.
+\textbf{Implications.} For the flexible models evaluated here, calibrated confidence was hard to
+improve on at the tested review budget. For constrained models, which some
+high-stakes guidance favours~\cite{rudin2019stop}, disagreement with more
+flexible models helped recover errors missed by confidence routing. The
+misfit gap and adaptive choice use only calibration data. OOD-first routing
+usually reduced error capture in these comparisons. Uses of OOD flags for
+other goals, such as documenting unsupported inputs, require separate
+evaluation.
 
 \textbf{Limitations.} The evidence is retrospective and mostly synthetic,
 supplemented by two small packaged datasets. A credit-domain test of the
-capacity effect on FICO HELOC data has been preregistered and runs in
-continuous integration, but is not reported here. Error capture measures where
+capacity effect on FICO HELOC data is specified in the protocol. This paper
+does not report that test. Error capture measures where
 errors are routed, not whether reviewers correct them; a three-arm
 human-factors pilot is prepared but not yet run. Capacity was varied only
 through depth and boosting rounds, with one learned-router form. Several
@@ -288,16 +285,17 @@ each one, and the main ones were then tested in later preregistered studies.
 We set out to show that governance signals find model errors better than
 confidence. In general they do not. They do help when the model is
 constrained, the size of that help can be predicted from calibration data, and
-a simple adaptive policy captures it without measurable harm. Testing a
-system's own claims, and reporting when they fail, sharpened the result into
+the adaptive policy improved capture in 12 of 59 eligible settings. None showed
+a clear loss, and the study did not test non-inferiority or operational safety.
+Testing a system's own claims, and reporting when they fail, sharpened the result into
 one that is more useful than the original hypothesis.
 
 \paragraph{Code and data availability.}
 \ifanonymous
 Code, preregistrations and results will be released on acceptance.
 \else
-Code, preregistrations, results and one command per study are at
-\url{https://github.com/akshith2001/trustlens-ai}.
+The accompanying archive contains the source, protocols, and results.
+Project repository: \url{https://github.com/akshith2001/trustlens-ai}.
 \fi
 
 \bibliographystyle{plainnat}

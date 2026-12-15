@@ -539,15 +539,21 @@ def residual_error_rate_after_review(
     return float(remaining / len(errors))
 
 
-def _repeat_interval(values: list[float]) -> list[float]:
-    """95% t-interval for the mean across independent repeats."""
+def _capture_stat(values: list[float], statistic=np.mean) -> float | None:
+    """Summarize only repeats where error capture is defined."""
+    defined = [value for value in values if np.isfinite(value)]
+    return round(float(statistic(defined)), 6) if defined else None
+
+
+def _repeat_interval(values: list[float]) -> list[float] | None:
+    """Descriptive t-interval across repeats with a defined comparison."""
 
     from scipy.stats import t
 
     array = np.asarray(values, dtype=float)
     array = array[~np.isnan(array)]
     if len(array) < 2:
-        return [float("nan"), float("nan")]
+        return None
     half = t.ppf(0.975, len(array) - 1) * array.std(ddof=1) / np.sqrt(len(array))
     return [round(float(array.mean() - half), 6), round(float(array.mean() + half), 6)]
 
@@ -559,12 +565,12 @@ def _paired_bootstrap(
     baseline: str,
     resamples: int,
     seed: int,
-) -> tuple[float, float]:
-    """95% CI for mean(challenger - baseline), resampling records per repeat."""
+) -> list[float] | None:
+    """Paired interval across bootstrap draws with a defined difference."""
 
     generator = np.random.default_rng(seed)
-    differences = np.empty(resamples)
-    for draw in range(resamples):
+    differences = []
+    for _ in range(resamples):
         values = []
         for outcome in outcomes:
             index = generator.integers(0, len(outcome.errors), len(outcome.errors))
@@ -573,9 +579,12 @@ def _paired_bootstrap(
                 statistic(errors, outcome.scores[challenger][index])
                 - statistic(errors, outcome.scores[baseline][index])
             )
-        differences[draw] = np.nanmean(values)
-    lower, upper = np.nanpercentile(differences, [2.5, 97.5])
-    return float(lower), float(upper)
+        defined = [value for value in values if np.isfinite(value)]
+        if defined:
+            differences.append(float(np.mean(defined)))
+    if not differences:
+        return None
+    return [round(float(value), 6) for value in np.percentile(differences, [2.5, 97.5])]
 
 
 def summarise(
@@ -586,9 +595,9 @@ def summarise(
     def capture_at(budget: float):
         return lambda errors, score: error_capture(errors, score, budget)
 
-    scores: dict[str, dict[str, float]] = {}
+    scores: dict[str, dict[str, float | None]] = {}
     for name in ROUTING_SCORES:
-        entry = {
+        entry: dict[str, float | None] = {
             "aurc_mean": float(
                 np.mean([aurc(o.errors, o.scores[name]) for o in outcomes])
             )
@@ -601,10 +610,13 @@ def summarise(
                 automated_error_rate(o.errors, o.scores[name], budget) for o in outcomes
             ]
             key = f"{int(budget * 100)}pct"
-            entry[f"error_capture_{key}_mean"] = float(np.nanmean(captures))
-            entry[f"error_capture_{key}_sd"] = float(np.nanstd(captures))
+            entry[f"error_capture_{key}_mean"] = _capture_stat(captures)
+            entry[f"error_capture_{key}_sd"] = _capture_stat(captures, np.std)
             entry[f"automated_error_rate_{key}_mean"] = float(np.mean(residual))
-        scores[name] = {key: round(value, 6) for key, value in entry.items()}
+        scores[name] = {
+            key: round(value, 6) if value is not None else None
+            for key, value in entry.items()
+        }
 
     comparisons = {}
     for challenger in COMPARED_SCORES[1:]:
@@ -620,19 +632,21 @@ def summarise(
             outcomes, aurc, challenger, "confidence_only", resamples, seed
         )
         primary_key = f"error_capture_{int(PRIMARY_BUDGET * 100)}pct_mean"
+        challenger_capture = scores[challenger][primary_key]
+        baseline_capture = scores["confidence_only"][primary_key]
         comparisons[challenger] = {
-            "error_capture_difference": round(
-                scores[challenger][primary_key]
-                - scores["confidence_only"][primary_key],
-                6,
+            "error_capture_difference": (
+                round(challenger_capture - baseline_capture, 6)
+                if challenger_capture is not None and baseline_capture is not None
+                else None
             ),
-            "error_capture_difference_ci95": [round(v, 6) for v in capture_ci],
+            "error_capture_difference_ci95": capture_ci,
             "aurc_difference": round(
                 scores[challenger]["aurc_mean"]
                 - scores["confidence_only"]["aurc_mean"],
                 6,
             ),
-            "aurc_difference_ci95": [round(v, 6) for v in aurc_ci],
+            "aurc_difference_ci95": aurc_ci,
         }
     primary_capture = capture_at(PRIMARY_BUDGET)
     for challenger, comparison in comparisons.items():
@@ -652,15 +666,10 @@ def summarise(
             for o in outcomes
         ]
         exploratory[name] = {
-            "error_capture_mean": round(
-                float(
-                    np.nanmean(
-                        [primary_capture(o.errors, o.scores[name]) for o in outcomes]
-                    )
-                ),
-                6,
+            "error_capture_mean": _capture_stat(
+                [primary_capture(o.errors, o.scores[name]) for o in outcomes]
             ),
-            "error_capture_difference": round(float(np.nanmean(differences)), 6),
+            "error_capture_difference": _capture_stat(differences),
             "error_capture_difference_repeat_ci95": _repeat_interval(differences),
             "aurc_difference": round(
                 float(
@@ -752,7 +761,7 @@ def regenerated_population_check(repeats: int) -> list[dict[str, object]]:
                     for o in outcomes
                 ]
                 row[challenger] = {
-                    "error_capture_difference": round(float(np.mean(differences)), 6),
+                    "error_capture_difference": _capture_stat(differences),
                     "repeat_ci95": _repeat_interval(differences),
                 }
             rows.append(row)
@@ -825,7 +834,10 @@ def run_routing_experiment(
 
 
 def _verdict(comparison: dict[str, object]) -> str:
-    lower, upper = comparison["error_capture_difference_ci95"]
+    interval = comparison["error_capture_difference_ci95"]
+    if not interval or not all(np.isfinite(interval)):
+        return "unavailable"
+    lower, upper = interval
     if lower > 0:
         return "better"
     if upper < 0:
@@ -842,9 +854,10 @@ def _exploratory_counts(payload: dict[str, object]) -> dict[str, dict[str, int]]
     }
     for result in payload["results"]:
         for name, entry in result.get("exploratory_vs_confidence_only", {}).items():
-            low, high = entry["error_capture_difference_repeat_ci95"]
-            if np.isnan(low):
+            interval = entry["error_capture_difference_repeat_ci95"]
+            if not interval or not all(np.isfinite(interval)):
                 continue
+            low, high = interval
             verdict = (
                 "better" if low > 0 else "worse" if high < 0 else "no clear difference"
             )
@@ -857,6 +870,14 @@ def _interpretation(
 ) -> list[str]:
     """Return the interpretation that matches the observed verdict pattern."""
 
+    if tally.get("unavailable") and not any(
+        tally[key] for key in ("better", "worse", "no clear difference")
+    ):
+        return [
+            "## Interpretation",
+            "",
+            "Error-capture comparisons were unavailable in these results.",
+        ]
     if tally["worse"] <= tally["better"]:
         return [
             "## Interpretation",
@@ -915,8 +936,12 @@ def _interpretation(
     return lines
 
 
+def _fmt_capture(value: float | None, spec: str = ".3f") -> str:
+    return format(value, spec) if value is not None and np.isfinite(value) else "n/a"
+
+
 def _fmt_interval(interval: list[float] | None, digits: int = 3) -> str:
-    if not interval or any(np.isnan(value) for value in interval):
+    if not interval or not all(np.isfinite(interval)):
         return "n/a"
     return f"[{interval[0]:+.{digits}f}, {interval[1]:+.{digits}f}]"
 
@@ -947,8 +972,8 @@ def _robustness_sections(payload: dict[str, object]) -> list[str]:
         for name, entry in result.get("exploratory_vs_confidence_only", {}).items():
             lines.append(
                 f"| {result['dataset']} | {result['condition']} | {name} | "
-                f"{entry['error_capture_mean']:.3f} | "
-                f"{entry['error_capture_difference']:+.3f} | "
+                f"{_fmt_capture(entry['error_capture_mean'])} | "
+                f"{_fmt_capture(entry['error_capture_difference'], '+.3f')} | "
                 f"{_fmt_interval(entry['error_capture_difference_repeat_ci95'])} | "
                 f"{entry['aurc_difference']:+.4f} |"
             )
@@ -1021,7 +1046,7 @@ def _robustness_sections(payload: dict[str, object]) -> list[str]:
         )
         for row in population:
             cells = " | ".join(
-                f"{row[name]['error_capture_difference']:+.3f} | "
+                f"{_fmt_capture(row[name]['error_capture_difference'], '+.3f')} | "
                 f"{_fmt_interval(row[name]['repeat_ci95'])}"
                 for name in ("governance_composite", *EXPLORATORY_SCORES)
             )
@@ -1111,7 +1136,7 @@ def build_report(payload: dict[str, object]) -> str:
     for result in payload["results"]:
         scores = result["scores"]
         cells = " | ".join(
-            f"{scores[name][f'error_capture_{key}_mean']:.3f}"
+            _fmt_capture(scores[name][f"error_capture_{key}_mean"])
             for name in ROUTING_SCORES
         )
         lines.append(
@@ -1135,18 +1160,17 @@ def build_report(payload: dict[str, object]) -> str:
             "|---|---|---|---:|---:|---:|---:|---:|---|",
         ]
     )
-    tally: dict[str, int] = {"better": 0, "worse": 0, "no clear difference": 0}
+    tally = dict.fromkeys(("better", "worse", "no clear difference", "unavailable"), 0)
     for result in payload["results"]:
         for challenger, comparison in result["comparisons_vs_confidence_only"].items():
-            capture_low, capture_high = comparison["error_capture_difference_ci95"]
             aurc_low, aurc_high = comparison["aurc_difference_ci95"]
             verdict = _verdict(comparison)
             if challenger == "governance_composite":
                 tally[verdict] += 1
             lines.append(
                 f"| {result['dataset']} | {result['condition']} | {challenger} | "
-                f"{comparison['error_capture_difference']:+.3f} | "
-                f"[{capture_low:+.3f}, {capture_high:+.3f}] | "
+                f"{_fmt_capture(comparison['error_capture_difference'], '+.3f')} | "
+                f"{_fmt_interval(comparison['error_capture_difference_ci95'])} | "
                 f"{_fmt_interval(comparison.get('error_capture_difference_repeat_ci95'))} | "
                 f"{comparison['aurc_difference']:+.4f} | "
                 f"[{aurc_low:+.4f}, {aurc_high:+.4f}] | {verdict} |"
@@ -1162,6 +1186,11 @@ def build_report(payload: dict[str, object]) -> str:
             f"{tally['better']}, clearly fewer in {tally['worse']}, and showed no "
             f"clear difference in {tally['no clear difference']} (95% interval "
             "of the paired difference excluding or including zero).",
+            *(
+                [f"Error capture was unavailable in {tally['unavailable']} cells."]
+                if tally["unavailable"]
+                else []
+            ),
             "",
             *_interpretation(tally, payload),
             "",
@@ -1196,15 +1225,16 @@ def write_figure(payload: dict[str, object], figure: Path) -> None:
     for axis, condition in zip(axes, CONDITIONS, strict=True):
         rows = [r for r in payload["results"] if r["condition"] == condition]
         for name, label in labels.items():
-            values = [
-                np.mean(
-                    [
-                        row["scores"][name][f"error_capture_{int(b * 100)}pct_mean"]
-                        for row in rows
-                    ]
-                )
-                for b in budgets
-            ]
+            values = []
+            for budget in budgets:
+                key = f"error_capture_{int(budget * 100)}pct_mean"
+                captures = [row["scores"][name][key] for row in rows]
+                defined = [
+                    value
+                    for value in captures
+                    if value is not None and np.isfinite(value)
+                ]
+                values.append(float(np.mean(defined)) if defined else np.nan)
             axis.plot(
                 budgets * 100,
                 values,
@@ -1236,7 +1266,8 @@ def write_outputs(
 ) -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(
-        json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n",
+        encoding="utf-8",
     )
     report.parent.mkdir(parents=True, exist_ok=True)
     report.write_text(build_report(payload), encoding="utf-8")

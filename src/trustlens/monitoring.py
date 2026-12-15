@@ -29,6 +29,11 @@ class GovernanceMonitor:
     ):
         if window_size < 1:
             raise ValueError("window_size must be positive")
+        if (
+            not 0 <= drift_alert_threshold <= 1
+            or not 0 <= ood_rate_alert_threshold <= 1
+        ):
+            raise ValueError("alert thresholds must be between 0 and 1")
         self._events: deque[tuple[float, float, bool, str]] = deque(maxlen=window_size)
         self._drift_threshold = drift_alert_threshold
         self._ood_threshold = ood_rate_alert_threshold

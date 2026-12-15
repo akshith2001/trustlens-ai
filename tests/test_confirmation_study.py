@@ -6,7 +6,7 @@ import pytest
 from sklearn.datasets import make_classification
 
 from trustlens import confirmation_study as study
-from trustlens.routing_experiment import RoutingDataset, run_repeat
+from trustlens.routing_experiment import RepeatOutcome, RoutingDataset, run_repeat
 
 
 def _dataset() -> RoutingDataset:
@@ -68,7 +68,7 @@ def test_verdict_helper() -> None:
     assert study._verdict([0.1, 0.2]) == "better"
     assert study._verdict([-0.2, -0.1]) == "worse"
     assert study._verdict([-0.1, 0.1]) == "no clear difference"
-    assert study._verdict([float("nan"), float("nan")]) == "no clear difference"
+    assert study._verdict(None) == "unavailable"
 
 
 def test_study_report_and_cli(tmp_path, monkeypatch) -> None:
@@ -90,3 +90,21 @@ def test_study_report_and_cli(tmp_path, monkeypatch) -> None:
     )
     study.main()
     assert json.loads(output.read_text())["schema_version"] == "1.0"
+
+
+def test_zero_error_confirmation_is_ineligible_and_serializable(monkeypatch) -> None:
+    score_names = ("confidence_only", *study.CHALLENGERS)
+    perfect = RepeatOutcome(
+        np.zeros(20, dtype=bool), {name: np.arange(20) for name in score_names}, 1.0
+    )
+    monkeypatch.setattr(study, "run_repeat", lambda *_args, **_kwargs: perfect)
+    dataset = study.confirmation_datasets()[0]
+    payload = study.run_confirmation_study(repeats=2, datasets=[dataset])
+    cell = payload["cells"][0]
+    assert cell["eligible"] is False
+    assert cell["confidence_capture"] is None
+    assert cell["governance_composite"]["ci95"] is None
+    assert cell["governance_composite"]["verdict"] == "unavailable"
+    assert all(not entry["confirmed"] for entry in payload["decisions"].values())
+    assert "n/a" in study.build_report(payload)
+    json.dumps(payload, allow_nan=False)

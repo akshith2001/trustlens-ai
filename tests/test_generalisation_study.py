@@ -140,3 +140,22 @@ def test_heloc_loader_imputes(monkeypatch) -> None:
     dataset = study.heloc_routing_dataset()
     assert not np.isnan(dataset.features).any()
     assert dataset.features[1, 0] == 2.0
+
+
+def test_zero_error_cell_marks_capture_and_comparisons_unavailable(monkeypatch) -> None:
+    perfect = routing.RepeatOutcome(
+        np.zeros(20, dtype=bool),
+        {name: np.arange(20) for name in ("confidence_only", *study.ROUTERS)},
+        1.0,
+        primary_misfit=0.0,
+    )
+    monkeypatch.setattr(study, "run_repeat", lambda *_args, **_kwargs: perfect)
+    cell = study.evaluate_cell(_dataset(), "in_distribution", study.LADDER[0], 2)
+    assert cell["eligible"] is False
+    assert cell["confidence_capture"] is None
+    assert cell["adaptive_router"] == {
+        "gain": None,
+        "ci95": None,
+        "verdict": "unavailable",
+    }
+    json.dumps(cell, allow_nan=False)

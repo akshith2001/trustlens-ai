@@ -20,7 +20,7 @@ import json
 from collections import defaultdict
 from dataclasses import dataclass
 from itertools import combinations
-from math import comb
+from math import comb, isfinite
 from pathlib import Path
 
 import numpy as np
@@ -253,7 +253,15 @@ def read_responses(paths: list[Path], vignette_ids: set[str]) -> list[Response]:
                 confidence = int(row["confidence"])
                 if not 1 <= confidence <= 5:
                     raise ValueError(f"{path.name}: confidence must be 1-5")
-                key = (row["participant_code"], row["vignette_id"])
+                participant_code = row["participant_code"]
+                if not participant_code or not participant_code.strip():
+                    raise ValueError(f"{path.name}: participant code is required")
+                seconds = float(row["seconds"])
+                if not isfinite(seconds) or seconds < 0:
+                    raise ValueError(
+                        f"{path.name}: seconds must be finite and non-negative"
+                    )
+                key = (participant_code, row["vignette_id"])
                 if key in seen:
                     raise ValueError(f"{path.name}: duplicate response")
                 seen.add(key)
@@ -264,7 +272,7 @@ def read_responses(paths: list[Path], vignette_ids: set[str]) -> list[Response]:
                         vignette_id=row["vignette_id"],
                         selected_action=row["selected_action"],
                         confidence=confidence,
-                        seconds=float(row["seconds"]),
+                        seconds=seconds,
                     )
                 )
     arms_by_participant: dict[str, set[str]] = defaultdict(set)

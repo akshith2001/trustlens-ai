@@ -38,10 +38,10 @@ def load_heloc_reference(
         data_home=data_home,
     )
     features = dataset.data.astype(float)
-    target = (dataset.target.astype("string") == "Bad").astype(int).to_numpy()
-    if features.empty or set(np.unique(target)) != {0, 1}:
+    labels = dataset.target.astype("string")
+    if features.empty or labels.isna().any() or set(labels.unique()) != {"Good", "Bad"}:
         raise ValueError("unexpected HELOC dataset schema")
-    return features, target
+    return features, labels.eq("Bad").to_numpy(dtype=int)
 
 
 def validation_models() -> dict[str, object]:
@@ -69,6 +69,13 @@ def evaluate_external_credit_reference(
 ) -> dict[str, object]:
     if folds < 2:
         raise ValueError("folds must be at least 2")
+    target = np.asarray(target)
+    if target.shape != (len(features),) or not np.isin(target, (0, 1)).all():
+        raise ValueError("target must be a binary vector aligned with features")
+    if min(np.count_nonzero(target == label) for label in (0, 1)) < folds:
+        raise ValueError(
+            "each target class must have at least as many records as folds"
+        )
     splitter = StratifiedKFold(n_splits=folds, shuffle=True, random_state=RANDOM_STATE)
     results = []
     for name, model in validation_models().items():
