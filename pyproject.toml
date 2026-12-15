@@ -45,7 +45,7 @@ trustlens-pilot-analysis = "trustlens.pilot_toolkit:analysis_main"
 
 [project.optional-dependencies]
 dev = [
-    "build>=1.5",
+    "build>=1.6.1",
     "httpx>=0.28.1",
     "pip-audit>=2.10.1",
     "pytest>=8.4",
